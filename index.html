@@ -291,6 +291,39 @@ lighthouse(wg,W(hw+17,hd-8).x,2,W(hw+17,hd-8).z);
 for(let a=-hw+18;a<hw-10;a+=cls>2?44:30){const big=cls>2;if(p.kind=='cruise'&&Math.abs(a)<70)continue;if(p.kind=='oil'){C(g,13,18,0xe4e7ea,a,17,-hd-62,13,14);C(g,13.4,1.6,0xc0503c,a,26.5,-hd-62,13.4,14)}else{const q=W(a,-hd-(big?64:48));house(wg,q.x,Math.max(3.5,H(q.x,q.z)),q.z,p.an,reg(cx,cz),big&&reg(cx,cz)!=1?4:undefined)}
 if(cls>2&&p.kind=='cargo')for(let j=0,n=1+Math.random()*3|0;j<n;j++)B(g,14,3,6,pick(CC),a,9.5+j*3.1,-hd-24)}
 if(p.kind=='cruise'){B(g,120,15,24,0xf6f6f2,0,15,-hd-48);B(g,121,4,25,0x2b5f86,0,16,-hd-48);B(g,126,2,30,0x23567a,0,23.5,-hd-48)}
+if(p.n=='Split'){
+// Split passenger terminal: forecourt, glass concourse and covered ferry access
+const tq=W(0,-hd-125),term=new T.Group();term.position.set(tq.x,Math.max(3.5,H(tq.x,tq.z)),tq.z);term.rotation.y=p.an;
+B(term,184,1.8,94,0x858d91,0,1,-2);
+B(term,148,15,55,0xe6e5df,0,9,0);
+B(term,150,12,3,0x31566a,0,9,28);
+B(term,150,12,3,0x31566a,0,9,-28);
+for(let xx=-66;xx<=66;xx+=22){B(term,2,12,2,0xece9df,xx,9,27);B(term,2,12,2,0xece9df,xx,9,-27)}
+B(term,154,2,62,0x4b626b,0,17,0);
+B(term,160,1.2,68,0x9ca6a6,0,18,0);
+B(term,38,5,8,0x2a6179,0,5,31);
+B(term,24,2,4,0xe8e7df,0,20,0);
+for(let xx=-55;xx<=55;xx+=22){B(term,10,1,16,0x68777a,xx,1.7,48);B(term,8,.35,1,0xece8dc,xx,2.4,48)}
+for(let xx of[-78,78]){B(term,2,8,2,0x697478,xx,5,32);lamp(term,xx,9,32)}
+S.add(bake(term));
+// Wide paved connection from terminal to the passenger quay
+const link=W(0,-hd-48);B(g,104,.65,86,0x999d9b,0,-.05,-hd-88);
+B(g,82,.35,56,0xc3c2b9,0,.4,-hd-88);
+for(let xx of[-38,38]){B(g,2,1.2,44,0x6b7778,xx,1,-hd-90);lamp(g,xx,8,-hd-106)}
+// Marina finger piers in the sheltered basin, with bollards and small craft
+for(const xx of[-82,82]){
+B(g,7,2.2,112,0x9a9fa0,xx,2,0);
+B(g,8,.7,112,0x565f62,xx,3.35,0);
+for(let zz=-50;zz<=50;zz+=25){C(g,1.1,2.2,0x343b3c,xx,4.2,zz);lamp(g,xx,6,zz)}
+for(const side of[-1,1]){
+const bx=xx+side*13,bz=side*0;
+const boat=ship(0);boat.position.set(W(bx,bz).x,wave(W(bx,bz).x,W(bx,bz).z)*.4,W(bx,bz).z),W(bx,bz).z);boat.rotation.y=p.an+(side>0?Math.PI/2:-Math.PI/2);S.add(boat);moored.push(boat);
+}
+}
+for(let xx=-100;xx<=100;xx+=25){C(g,1.5,2.5,0x343b3c,xx,3.6,-hd-18);B(g,3,.18,2,0xe5e2d7,xx,5,-hd-18)}
+// Palm-lined promenade and terminal frontage
+for(let xx of[-115,-80,-45,45,80,115]){const q=W(xx,-hd-165);const palm=new T.Group();C(palm,1.1,8,0x806044,0,4,0);for(let j=0;j<7;j++){const a=j*Math.PI*2/7;const leaf=B(palm,1,1,9,0x3d8050,Math.sin(a)*3.2,8,Math.cos(a)*3.2);leaf.rotation.x=Math.cos(a)*.35;leaf.rotation.z=Math.sin(a)*.35}palm.position.set(q.x,H(q.x,q.z)+.5,q.z);S.add(bake(palm))}
+}
 if(p.kind=='cargo'&&cls>2||p.kind=='oil')for(const s of[-1,1]){if(p.kind=='cargo'){const q=W(s*(hw+2),-hd*.25);crane(wg,{x:q.x,z:q.z,nx:-s*dz,nz:s*dx},0,0)}else{B(g,hw*.6,1.6,5,0x8a9096,s*(hw*.72),6,-hd*.3);B(g,1.2,11,1.2,0xe9a23b,s*(hw*.45),12,-hd*.3)}}
 // Liegeplätze: Kai hinten und beide Seiten
 const max=[0,40,70,130,200][cls];p.berths.push({x:cx,z:cz,max});[[0,-hd+24,p.an+1.5708],[-hw+22,8,p.an],[hw-22,8,p.an]].forEach(([a,b,rot],i)=>{const q=W(a,b);if(i==2&&cls>1&&p.kind!='oil'||i&&cls==1){const k=pick([[0],[0],[5,1,2],[6,3,7],[9,10,8]][cls].filter(k=>SH[k][4]<=Math.min(max,hd*2+30))),m=ship(k),s=W(i==1?-hw+SH[k][5]/2+3:hw-SH[k][5]/2-3,8);m.position.set(s.x,0,s.z);m.rotation.y=p.an;S.add(m);solids.push({m,k,moor:1});moored.push(m)}else p.berths.push({x:q.x,z:q.z,max})});

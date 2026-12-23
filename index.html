@@ -310,6 +310,8 @@ function H(x,z){
   f=Math.min(f,seg(x,z,a,b,c,q)[0]-r)
  }
  const F=clamp(f/95,0,1),k=clamp((t-10)/125,0,1)*F;
+ const splitNear=x>-1850&&x<1850&&z>-2050&&z<650;
+ if(!k&&!splitNear)return h;
  const ridge=(a,b,c,q,width,peak)=>{
   const dist=seg(x,z,a,b,c,q)[0],u=clamp(1-dist/width,0,1);
   return peak*u*u*(3-2*u)

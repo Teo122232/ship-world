@@ -196,9 +196,7 @@ const PK=[[-250,1760,540,340],[-760,1520,390,240],[180,1980,340,210],[-1180,1760
 // Dörfer: Ost, Nord, Radius, Häuser
 const VIL=[[-1950,-150,70,12],[-1420,-80,110,24],[-1200,-500,70,12],[-780,60,100,18],[-720,1180,110,18],[-280,1200,90,13],[720,1520,100,16],[-180,380,100,18],[520,760,120,22],[-650,650,90,14],[1180,600,110,18],[1700,330,90,13],[-360,-1420,65,8],[1330,-1320,55,4],[-420,-1300,190,105],[-650,-1260,145,55],[-190,-1280,145,55],[-430,-1050,155,65]];
 const FL=[],ROADS=[];
-[[0,1],[1,2],[1,3],[3,9],[9,4],[4,5],[9,7],[7,8],[8,6],[8,10],[10,11],[12,14],[14,15],[14,16],[14,17],[15,17],[16,17]].forEach(([i,j],n)=>{const[a,b]=[VIL[i],VIL[j]],d=Math.hypot(b[0]-a[0],b[1]-a[1]),R=[];for(let s=0,m=Math.ceil(d/50);s<=m;s++){const t=s/m,w=Math.sin(t*3.14)*Math.sin(t*d/120+n)*45;R.push([-(a[0]+(b[0]-a[0])*t-(b[1]-a[1])/d*w),a[1]+(b[1]-a[1])*t+(b[0]-a[0])/d*w])}ROADS.push(R);for(let s=1;s<R.length;s++)FL.push([...R[s-1],...R[s],14])});
-// Split: regelmäßiges Straßennetz der Altstadt und der neueren Stadtviertel
-{const xs=[250,350,450,550,650],zs=[-1370,-1270,-1170,-1070];for(const z of zs)ROADS.push(xs.map((x,i)=>[x,z+(i%2?7:0)]));for(const x of xs)ROADS.push(zs.map((z,i)=>[x+(i%2?6:0),z]));}
+[[0,1],[1,2],[1,3],[3,9],[9,4],[4,5],[9,7],[7,8],[8,6],[8,10],[10,11]].forEach(([i,j],n)=>{const[a,b]=[VIL[i],VIL[j]],d=Math.hypot(b[0]-a[0],b[1]-a[1]),R=[];for(let s=0,m=Math.ceil(d/50);s<=m;s++){const t=s/m,w=Math.sin(t*3.14)*Math.sin(t*d/120+n)*45;R.push([-(a[0]+(b[0]-a[0])*t-(b[1]-a[1])/d*w),a[1]+(b[1]-a[1])*t+(b[0]-a[0])/d*w])}ROADS.push(R);for(let s=1;s<R.length;s++)FL.push([...R[s-1],...R[s],14])});
 for(const[e,n,r]of VIL)FL.push([-e,n,-e,n,r*.8]);for(const h of HARB)FL.push([h.cx,h.cz,h.cx,h.cz,Math.max(h.hw,h.hd)+60]);
 function H(x,z){const d=land(x,z);if(d>=0)return Math.max(-8,-d*.35);const t=-d;let h=nz(x/240,z/240)>.5?Math.min(8,t*.9):t<18?t*.1:Math.min(8,1.8+(t-18)*.12);
 let f=999;for(const[a,b,c,q,r]of FL){if(Math.abs(x-a)>r+300||Math.abs(z-b)>r+300)continue;f=Math.min(f,seg(x,z,a,b,c,q)[0]-r)}const F=clamp(f/60,0,1),k=clamp((t-12)/100,0,1)*F;if(!k)return h;

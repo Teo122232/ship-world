@@ -404,8 +404,9 @@ requestAnimationFrame(loop);
   }
  }
  quality.addEventListener('change',()=>{try{applyQuality(quality.value)}catch(err){console.warn('Grafikeinstellung:',err)}});
- play.addEventListener('click',()=>{
+ function startWorld(){
   menu.style.display='none';
+  menu.style.pointerEvents='none';
   started=true;
   try{
    const p=typeof PT!=='undefined'?PT[Number(spawn.value)||0]:null;
@@ -414,8 +415,10 @@ requestAnimationFrame(loop);
   }catch(err){console.warn('Startmenü-Einstellung:',err)}
   play.textContent='WEITER SPIELEN';
   close.style.display='inline-block';
- });
- close.addEventListener('click',()=>{menu.style.display='none'});
+ }
+ play.onclick=(e)=>{e.preventDefault();e.stopPropagation();startWorld()};
+ close.onclick=(e)=>{e.preventDefault();e.stopPropagation();menu.style.display='none';menu.style.pointerEvents='none'};
+ window.__shipWorldStart=startWorld;
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&started&&menu.style.display==='none'){menu.style.display='flex';close.style.display='inline-block';play.textContent='WEITER SPIELEN'}});
 })();
 </script>

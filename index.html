@@ -346,4 +346,69 @@ $('s').innerHTML=`<b>${Math.abs(P.v)|0} kn</b> Gas ${Math.round(P.th*100)} %${ne
 drawMap($('map'),P.x,P.z,.09);if(big)drawMap($('big'),0,360,.108)}}
 S.add(sun.target);if(!matchMedia('(pointer:coarse)').matches){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;const h=sun.shadow;h.mapSize.set(2048,2048);Object.assign(h.camera,{left:-380,right:380,top:380,bottom:-380,near:10,far:1600});h.camera.updateProjectionMatrix();h.bias=-.0006;h.normalBias=1.2;S.traverse(o=>{if(o.isMesh&&o!=rain&&o!=beacon)o.castShadow=o.receiveShadow=true})}
 requestAnimationFrame(loop);
-</script></body></html>
+</script>
+<style>
+#sw-menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,rgba(5,20,35,.88),rgba(8,53,75,.72));backdrop-filter:blur(9px);color:#f5fbff;font-family:system-ui,sans-serif}
+#sw-card{width:min(560px,94vw);max-height:92vh;overflow:auto;padding:clamp(20px,4vw,36px);border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(145deg,#102f48f2,#071b2cf5);box-shadow:0 24px 80px #0009}
+#sw-card h1{font-size:clamp(34px,7vw,58px);letter-spacing:.08em;margin:0;color:#f5fbff;line-height:1.05}
+#sw-card .sw-sub{color:#9ed7ed;margin:8px 0 24px;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+#sw-card label{display:block;font-weight:700;margin:15px 0 7px;color:#d9eff8}
+#sw-card select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #ffffff45;background:#183f59;color:white;font:inherit}
+#sw-card button{margin-top:18px;padding:13px 18px;border-radius:11px;background:#eab64a;color:#102637;border:0;font-size:16px}
+#sw-card button.sw-secondary{margin-left:8px;background:#23536d;color:#fff;border:1px solid #ffffff35}
+#sw-card .sw-note{color:#b4cfdb;font-size:12px;margin-top:18px}
+#sw-card .sw-row{display:flex;flex-wrap:wrap;gap:8px}
+#sw-card .sw-row button{flex:1}
+</style>
+<div id="sw-menu">
+ <div id="sw-card">
+  <div class="sw-sub">Open World · Maritime Simulator</div>
+  <h1>SHIP<br>WORLD</h1>
+  <p style="color:#c3dce7">Erkunde die Küste, entdecke Häfen und baue deine eigene Reederei auf.</p>
+  <label for="sw-spawn">Startpunkt auswählen</label>
+  <select id="sw-spawn"></select>
+  <label for="sw-quality">Grafikqualität</label>
+  <select id="sw-quality">
+   <option value="low">Niedrig – beste Performance</option>
+   <option value="medium">Mittel</option>
+   <option value="high" selected>Hoch</option>
+   <option value="ultra">Ultra – stärkere Grafik</option>
+  </select>
+  <div class="sw-row">
+   <button id="sw-play">WELT BETRETEN</button>
+   <button id="sw-close" class="sw-secondary" style="display:none">Zurück</button>
+  </div>
+  <div class="sw-note">Steuerung: W/S Gas · A/D Lenken · E Hafen · M Karte · L Leitstelle</div>
+ </div>
+</div>
+<script>
+(()=>{
+ const menu=document.getElementById('sw-menu');
+ const spawn=document.getElementById('sw-spawn');
+ const quality=document.getElementById('sw-quality');
+ const play=document.getElementById('sw-play');
+ const close=document.getElementById('sw-close');
+ let started=false;
+ if(typeof PT!=='undefined'){
+  PT.forEach((p,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=p.n;spawn.appendChild(o)});
+ }
+ function applyQuality(v){
+  const cfg={low:{ratio:0.8,shadow:false},medium:{ratio:1,shadow:false},high:{ratio:1.35,shadow:true},ultra:{ratio:1.7,shadow:true}}[v]||{ratio:1.2,shadow:false};
+  R.setPixelRatio(Math.min(devicePixelRatio,cfg.ratio));
+  R.setSize(innerWidth,innerHeight);
+  R.shadowMap.enabled=cfg.shadow&&!matchMedia('(pointer:coarse)').matches;
+  sun.castShadow=R.shadowMap.enabled;
+  S.traverse(o=>{if(o.isMesh&&o!==rain&&o!==beacon){o.castShadow=R.shadowMap.enabled;o.receiveShadow=R.shadowMap.enabled}});
+ }
+ quality.addEventListener('change',()=>applyQuality(quality.value));
+ play.addEventListener('click',()=>{
+  const p=PT[Number(spawn.value)||0];
+  if(p&&typeof P!=='undefined'){P.x=p.dock.x;P.z=p.dock.z;P.h=p.an;P.v=0;P.th=0}
+  applyQuality(quality.value);
+  menu.style.display='none';started=true;
+ });
+ close.addEventListener('click',()=>{menu.style.display='none'});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&started&&menu.style.display==='none'){menu.style.display='flex';close.style.display='inline-block';play.textContent='WEITER SPIELEN'}});
+})();
+</script>
+</body></html>

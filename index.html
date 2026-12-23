@@ -253,7 +253,7 @@ function move(dt,day){sluice(dt,day);ops(dt,day);movers.forEach(o=>{if(o.k==null
 cover+=(CV[wx]-cover)*Math.min(1,dt*.05);cm.color.setScalar(1-wet*.6);cm.emissive.setScalar(.3*day*(1-wet*.7));clouds.forEach((c,i)=>{c.position.x+=Math.sin(wdir)*wind*dt*2;c.position.z+=Math.cos(wdir)*wind*dt*2;for(const k of['x','z']){const d=c.position[k]-P[k];if(Math.abs(d)>1100)c.position[k]-=Math.sign(d)*2200}c.visible=i<cover*45&&cam.position.y<280})}
 const GL=[['Erledige deinen ersten Auftrag',()=>G.done>0,500],['Erledige 3 Aufträge',()=>G.done>2,1000],['Kaufe ein zweites Schiff',()=>G.own.length>1,1500],['Rette 2-mal Menschen in Seenot',()=>G.res>1,3000],['Arbeite für 4 verschiedene Häfen',()=>Object.keys(G.rep).length>3,4000],['Besitze 4 Schiffe',()=>G.own.length>3,8000],['Meistere einen Auftrag im Sturm',()=>G.storm>0,10000],['Entdecke 2 geheime Orte',()=>G.found.length>1,10000],['Kaufe das Containerschiff Atlas',()=>G.own.includes(9),40000],['Werde Legende: kaufe die Titan',()=>G.own.includes(11),100000]];
 function goals(){const g=GL[G.goal];if(!g)return'<br><b>Reederei-Legende!</b>';const t=`<br><b>Ziel ${G.goal+1}/10</b><br>${g[0]}<br>+${g[2]} €`;if(g[1]()){G.money+=g[2];G.goal++;say(`Ziel erreicht: ${g[0]}! +${g[2]} €`);save()}return t}
-function proto(parts){const p=[],n=[],k=[];for(const[geo,c,x,y,z,sx,sy,sz,rx=0,ry=0]of parts){const q=geo.index?geo.toNonIndexed():geo.clone();q.scale(sx,sy,sz).rotateX(rx).rotateY(ry).translate(x,y,z);const col=new T.Color(c),a=new Float32Array(q.attributes.position.array.length);for(let i=0;i<a.length;i+=3)a.set([col.r,col.g,col.b],i);p.push(q.attributes.position.array);n.push(q.attributes.normal.array);k.push(a)}const g=new T.BufferGeometry();[['position',p],['normal',n],['color',k]].forEach(([m,l])=>g.setAttribute(m,new T.BufferAttribute(cat(l),3)));return g}
+function proto(parts){const p=[],n=[],k=[],uv=[];for(const[geo,c,x,y,z,sx,sy,sz,rx=0,ry=0]of parts){const q=geo.index?geo.toNonIndexed():geo.clone();q.scale(sx,sy,sz).rotateX(rx).rotateY(ry).translate(x,y,z);const col=new T.Color(c),a=new Float32Array(q.attributes.position.array.length);for(let i=0;i<a.length;i+=3)a.set([col.r,col.g,col.b],i);p.push(q.attributes.position.array);n.push(q.attributes.normal.array);k.push(a);if(q.attributes.uv)uv.push(q.attributes.uv.array);else{const pos=q.attributes.position.array,u=new Float32Array(pos.length/3*2);for(let i=0,j=0;i<pos.length;i+=3){u[j++]=pos[i]*.1;u[j++]=pos[i+1]*.1}uv.push(u)}}const g=new T.BufferGeometry();[['position',p,3],['normal',n,3],['color',k,3],['uv',uv,2]].forEach(([m,l,d])=>g.setAttribute(m,new T.BufferAttribute(cat(l),d)));return g}
 const cone=new T.ConeGeometry(1,1,7),blob=new T.IcosahedronGeometry(1,0),stem=new T.CylinderGeometry(.6,1,1,5),some=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 // ===== Neue Welt: Gelände, Orte, Häfen, Natur, Verkehr =====
 const PK=[[-250,1760,540,340],[-760,1520,390,240],[180,1980,340,210],[-1180,1760,290,170],[560,1640,300,150],[-480,700,250,100],[620,430,230,90],[-1350,150,260,125],[-930,-130,200,85],[1250,150,190,75],[1680,500,160,60],[-430,-1490,190,100],[-2760,850,180,130],[1280,-1340,150,60]];
@@ -317,7 +317,7 @@ B(o,wide+.38,.12,.25,0xf0e5d1,px,py+tall/2+.14,pz+side*.15);
 };
 const doorAt=(px,pz,side=1)=>{B(o,1.35,2.55,.22,door,px,1.28,pz+side*.12);B(o,1.55,.16,.38,stone,px,2.62,pz+side*.2);B(o,.12,2.45,.1,0xc5a77d,px+.48,1.25,pz+side*.25)};
 const body=B(o,w,h,d,c,0,h/2,0);body.material=surface('plaster',c);
-B(o,w+.35,.32,d+.35,stone,0,.22,0);
+const plinth=B(o,w+.35,.32,d+.35,stone,0,.22,0);plinth.material=surface('stone',stone);
 for(let f=0;f<floors;f++){
 const yy=1.65+f*fh;
 for(const xx of[-w*.31,w*.31])win(xx,yy,d/2,1,floors>2?1.25:1.45,1.55);
@@ -344,14 +344,13 @@ B(o,5,.24,.3,0xc8b99c,0,h*.72,d/2+.18);
 }
 const roofBase=h+.18,ridge=rnd(3.2,4.4);
 if(k==6){
-B(o,w+.8,.55,d+.8,rc,0,roofBase+.25,0);
-B(o,w*.55,.18,d*.45,0x9b8064,0,roofBase+.62,0);
+const flatRoof=B(o,w+.8,.55,d+.8,rc,0,roofBase+.25,0);flatRoof.material=surface('concrete',rc);const roofTrim=B(o,w*.55,.18,d*.45,0x9b8064,0,roofBase+.62,0);roofTrim.material=surface('wood',0x9b8064);
 }else{
 const sh=new T.Shape();sh.moveTo(-d/2-.25,0);sh.lineTo(d/2+.25,0);sh.lineTo(0,ridge);sh.closePath();
 const roof=add(o,new T.ExtrudeGeometry(sh,{depth:w+.5,bevelEnabled:false}).rotateY(-Math.PI/2),rc,(w+.5)/2,roofBase,-0);roof.material=surface('roof',rc);
 for(let row=0;row<4;row++){
 const zz=-d*.38+row*d*.25,yy=roofBase+ridge*(1-Math.abs(zz)/(d/2+.25))+.12;
-B(o,w+.58,.13,.22,row%2?0xc15a36:0xd16a3e,0,yy,zz);
+const tile=B(o,w+.58,.13,.22,row%2?0xc15a36:0xd16a3e,0,yy,zz);tile.material=surface('roof',row%2?0xc15a36:0xd16a3e);
 }
 B(o,.55,.42,.55,0x8c4c36,w*.28,roofBase+ridge*.75,-d*.22);
 }
@@ -370,11 +369,11 @@ S.add(bake(g))});}
 // Straßen, Brücken, Verkehr
 {const g=new T.Group(),qa=[];ROADS.forEach(R=>{const dense=[];for(let k=1;k<R.length;k++){const a=R[k-1],b=R[k],steps=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let j=0;j<steps;j++){const t=j/steps,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;dense.push([x,z,land(x,z)>-4?11:H(x,z)])}}const last=R[R.length-1];dense.push([last[0],last[1],land(last[0],last[1])>-4?11:H(last[0],last[1])]);const path=dense;for(let i=1;i<path.length;i++){const[x1,z1]=path[i-1],[x2,z2]=path[i],l=Math.hypot(x2-x1,z2-z1),m=-(z2-z1)/l*4,n=(x2-x1)/l*4,wet1=land((x1+x2)/2,(z1+z2)/2)>-4,y1=wet1?5.6:path[i-1][2]+.5,y2=wet1?5.6:path[i][2]+.5;qa.push(x1+m,y1,z1+n,x1-m,y1,z1-n,x2-m,y2,z2-n,x1+m,y1,z1+n,x2-m,y2,z2-n,x2+m,y2,z2+n);for(let j=-1;j<2;j++)taken.add(key((x1+x2)/2+j*m*2,(z1+z2)/2+j*n*2));
 if(wet1){const a=Math.atan2(x2-x1,z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2;B(g,10,1.2,l+3,0xc4bcae,cx,5.0,cz).rotation.y=a;for(const s of[-1,1])B(g,.6,1.6,l+3,0x9a9288,cx+Math.cos(a)*s*4.8,6.6,cz-Math.sin(a)*s*4.8).rotation.y=a;if(i%2)C(g,1.6,16,0x9a9288,cx,3,cz)}}for(let i=0;i<2;i++)mover(path,car(),2.2,rnd(12,20))});
-const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(qa,3));q.computeVertexNormals();const uv=new Float32Array(qa.length/3*2);for(let i=0,j=0;i<qa.length;i+=3){uv[j++]=qa[i]/18;uv[j++]=qa[i+2]/18}q.setAttribute('uv',new T.BufferAttribute(uv,2));S.add(new T.Mesh(q,surface('asphalt',0x777777)));S.add(bake(g))}
+const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(qa,3));q.computeVertexNormals();const uv=new Float32Array(qa.length/3*2);for(let i=0,j=0;i<qa.length;i+=3){uv[j++]=qa[i]/18;uv[j++]=qa[i+2]/18}q.setAttribute('uv',new T.BufferAttribute(uv,2));S.add(new T.Mesh(q,surface('asphalt',0x777777)));S.add(surfaceHarbor(bake(g)))}
 // Häfen und Leuchttürme
 function lighthouse(g,x,y,z){C(g,5,7,0x9a9288,x,y+3.5,z);C(g,3.4,22,0xf4f4ef,x,y+18,z,2.4);C(g,3,4,0xd9483b,x,y+17,z,2.8);C(g,3,3,0x2b4a66,x,y+30.5,z);add(g,new T.ConeGeometry(4,4,8),0xd9483b,x,y+34,z);const b=new T.Group(),m=new T.Mesh(new T.ConeGeometry(10,150,10,1,true),beamM);m.rotation.x=Math.PI/2;m.position.z=75;b.add(m);b.position.set(x,y+30.5,z);S.add(b);beams.push(b)}
 for(const[e,n]of[[-2090,-185],[1400,-1300],[2170,645],[-2750,900],[-1270,-580]]){const g=new T.Group();if(land(-e,n)<0)lighthouse(g,-e,H(-e,n),n);S.add(bake(g))}
-PT.forEach((p,idx)=>{const{cx,cz,dx,dz,hw,hd,cls}=p.h,g=new T.Group(),wg=new T.Group(),W=(a,b)=>({x:cx+a*dz+b*dx,z:cz-a*dx+b*dz});const baseY=H(cx,cz);g.position.set(cx,baseY,cz);g.rotation.y=p.an;if(!cls){B(g,110,13,80,0x99a0a5,0,2.5,5);S.add(bake(g));return}
+PT.forEach((p,idx)=>{const{cx,cz,dx,dz,hw,hd,cls}=p.h,g=new T.Group(),wg=new T.Group(),W=(a,b)=>({x:cx+a*dz+b*dx,z:cz-a*dx+b*dz});const baseY=H(cx,cz);g.position.set(cx,baseY,cz);g.rotation.y=p.an;if(!cls){B(g,110,13,80,0x99a0a5,0,2.5,5);S.add(surfaceHarbor(bake(g)));return}
 const A=BST[reg(cx,cz)],stone=reg(cx,cz)==1?0xb9b8ad:0x858f94,edge=reg(cx,cz)==1?0x777e7d:0x626e74;const quay=B(g,hw*2+46,3.4,28,stone,0,1.7,-hd-12);quay.material=surface('concrete',stone);B(g,hw*2+42,.8,2,edge,0,.4,-hd-27);B(g,hw*2+72,1.4,34,0x777f82,0,.7,-hd-46);for(const s of[-1,1]){B(g,22,3.4,hd*2-12,stone,s*(hw+11),1.7,0);B(g,2,.8,hd*2-10,edge,s*(hw+22),.4,0);for(let b=-hd+10;b<hd-6;b+=22){C(g,.65,1.1,0x343b3c,s*(hw+2),3.35,b);if(cls==1&&b%3)B(g,7,1,3,0x8a6a48,s*(hw-3),2.1,b)}
 C(g,.6,18,0x555b60,s*(hw+22),17,-hd+20);lamp(g,s*(hw+22),26.5,-hd+20);add(g,new T.ConeGeometry(16,19,10,1,true),0,s*(hw+22),17,-hd+20).material=coneM;const rf=new T.Mesh(new T.PlaneGeometry(6,30).rotateX(-Math.PI/2),reflM);rf.position.set(s*(hw-16),1.1,-hd+25);g.add(rf)}
 lighthouse(wg,W(hw+17,hd-8).x,2,W(hw+17,hd-8).z);
@@ -385,16 +384,17 @@ if(p.kind=='cargo'&&cls>2||p.kind=='oil')for(const s of[-1,1]){if(p.kind=='cargo
 // Liegeplätze: Kai hinten und beide Seiten
 const max=[0,40,70,130,200][cls];p.berths.push({x:cx,z:cz,max});[[0,-hd+24,p.an+1.5708],[-hw+22,8,p.an],[hw-22,8,p.an]].forEach(([a,b,rot],i)=>{const q=W(a,b);if(i==2&&cls>1&&p.kind!='oil'||i&&cls==1){const k=pick([[0],[0],[5,1,2],[6,3,7],[9,10,8]][cls].filter(k=>SH[k][4]<=Math.min(max,hd*2+30))),m=ship(k),s=W(i==1?-hw+SH[k][5]/2+3:hw-SH[k][5]/2-3,8);m.position.set(s.x,0,s.z);m.rotation.y=p.an;S.add(m);solids.push({m,k,moor:1});moored.push(m)}else p.berths.push({x:q.x,z:q.z,max})});
 if(cls>1){const path=[W(-hw-14,-hd-30),W(hw+14,-hd-30)].map(q=>[q.x,q.z,8]);for(let i=0;i<cls-1;i++)mover(path,lorry(),3,rnd(7,11))}
-S.add(bake(g));S.add(bake(wg))});
+S.add(surfaceHarbor(bake(g)));S.add(surfaceHarbor(bake(wg)))});
 // Geheime Orte
 const prop=(x,z,f)=>{const g=new T.Group();g.position.set(x,0,z);f(g);S.add(g);return g};
 const SEC=[['Piratenwrack',2900,-1500,3000],['Versunkener Turm',-2900,-1400,4000],['Schatzfass-Riff',400,2500,5000],['Geisterschiff (nur nachts)',-3000,2900,9000]].map(([n,x,z,pay])=>({n,x,z,pay,o:prop(x,z,g=>{B(g,10,5,30,0x4b3a30,0,0,0).rotation.z=.4;C(g,.6,22,0x5a4636,3,10,0);B(g,9,7,.3,n[0]=='G'?0x9affd8:0xcfc6ae,3,15,0);B(g,3,3,3,0xffc43d,-8,2,8)})}));
 // Natur (instanziert): Laubbaum, Tanne, Zypresse, Olive, Akazie, Busch, Fels, Gras
 const PR=[[[stem,0x6b4a2e,0,2.5,0,.9,5,.9],[blob,0x3f8a34,0,7,0,3.8,3.4,3.8],[blob,0x4f9c3c,1.4,8.4,.6,2.6,2.4,2.6]],[[stem,0x5a3d28,0,2,0,.8,4,.8],[cone,0x28603a,0,6,0,3.8,7,3.8],[cone,0x327044,0,10,0,2.8,6,2.8]],[[stem,0x5a3d28,0,1,0,.5,2,.5],[cone,0x2c5c38,0,8,0,1.7,13,1.7]],[[stem,0x5b4a3a,0,1.6,0,1,3.2,1],[blob,0x8fa06c,0,4.2,0,2.8,2.1,2.8]],[[stem,0x7a5a3a,0,3.5,0,.6,7,.6],[blob,0x7d9a40,0,7.6,0,5.2,1.3,5.2]],[[blob,0x4d8f3a,0,.8,0,1.9,1.4,1.9]],[[blob,0x8a8f94,0,.6,0,2.8,2,2.4],[blob,0x767c82,1.8,.4,1,1.5,1.2,1.4]],some(6,i=>[cone,0xa8b95a,Math.sin(i*2.4)*i*.25,.8,Math.cos(i*2.4)*i*.25,.25,1.8,.25])].map(proto);
-{const im=vm.clone(),dens=matchMedia('(pointer:coarse)').matches?1500:620,o=new T.Object3D();for(let x0=-3600;x0<3600;x0+=900)for(let z0=-2880;z0<3600;z0+=900){const L=PR.map(()=>[]);for(let i=810000/dens|0;i--;){const x=x0+rnd(0,900),z=z0+rnd(0,900);if(land(x,z)>-12||taken.has(key(x,z)))continue;const h=H(x,z);if(h<1.5||h>150)continue;const r=reg(x,z),f=nz(x/130,z/130),q=Math.random();
+const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliage','rock','grass'].map(k=>{const m=surface(k,0xffffff).clone();m.vertexColors=true;return m});
+{const dens=matchMedia('(pointer:coarse)').matches?1500:620,o=new T.Object3D();for(let x0=-3600;x0<3600;x0+=900)for(let z0=-2880;z0<3600;z0+=900){const L=PR.map(()=>[]);for(let i=810000/dens|0;i--;){const x=x0+rnd(0,900),z=z0+rnd(0,900);if(land(x,z)>-12||taken.has(key(x,z)))continue;const h=H(x,z);if(h<1.5||h>150)continue;const r=reg(x,z),f=nz(x/130,z/130),q=Math.random();
 let k=h<4?(q<.12?6:-1):h>95?(q<.25?6:q<.5?1:-1):r==0?(f>.4?1:q<.1?6:q<.25?5:-1):r==1?(f>.55?(q<.4?2:q<.75?3:0):q<.2?3:q<.32?5:q<.4?6:-1):r==2?(q<.08?4:q<.3?7:q<.34?6:-1):f>.55?(q<.75?0:1):q<.08?0:q<.2?7:q<.26?5:-1;if(k<0)continue;
 for(let c=k<2&&f>.55?3:1;c--;){o.position.set(x+c*7,h-.3,z+(c%2)*6);o.rotation.y=rnd(0,7);o.scale.setScalar(rnd(.7,1.35));o.updateMatrix();L[k].push(o.matrix.clone())}}
-L.forEach((l,k)=>{if(!l.length)return;const g=PR[k].clone();g.boundingSphere=new T.Sphere(new T.Vector3(x0+450,40,z0+450),760);const m=new T.InstancedMesh(g,im,l.length);l.forEach((a,i)=>m.setMatrixAt(i,a));S.add(m)})}}
+L.forEach((l,k)=>{if(!l.length)return;const g=PR[k].clone();g.boundingSphere=new T.Sphere(new T.Vector3(x0+450,40,z0+450),760);const m=new T.InstancedMesh(g,natureMaterials[k],l.length);l.forEach((a,i)=>m.setMatrixAt(i,a));S.add(m)})}}
 // Schiffsverkehr
 const sea2=a=>a.map(([e,n])=>[-e,n]),RING=sea2([[-3250,-2000],[3250,-2000],[3250,3250],[-3250,3250],[-3250,-2000]]),SUED=sea2([[-2300,-1150],[-1300,-1280],[-700,-1250],[0,-850],[700,-850],[1650,-750],[1700,-1550],[700,-1800],[-1500,-1800],[-2300,-1150]]),FLUSS=sea2([[-800,-800],[-650,-280],[-440,0],[-447,130],[-420,300],[-130,520],[170,780],[-80,1060]]);
 route(RING,[8,9,10,11,8,9],12,1);route(SUED,[0,1,3,5,6],10,1);route(FLUSS,[0],8,0,0);

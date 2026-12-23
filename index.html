@@ -395,18 +395,25 @@ requestAnimationFrame(loop);
  }
  function applyQuality(v){
   const cfg={low:{ratio:0.8,shadow:false},medium:{ratio:1,shadow:false},high:{ratio:1.35,shadow:true},ultra:{ratio:1.7,shadow:true}}[v]||{ratio:1.2,shadow:false};
-  R.setPixelRatio(Math.min(devicePixelRatio,cfg.ratio));
-  R.setSize(innerWidth,innerHeight);
-  R.shadowMap.enabled=cfg.shadow&&!matchMedia('(pointer:coarse)').matches;
-  sun.castShadow=R.shadowMap.enabled;
-  S.traverse(o=>{if(o.isMesh&&o!==rain&&o!==beacon){o.castShadow=R.shadowMap.enabled;o.receiveShadow=R.shadowMap.enabled}});
+  if(typeof R!=='undefined'){
+   R.setPixelRatio(Math.min(window.devicePixelRatio||1,cfg.ratio));
+   R.setSize(window.innerWidth,window.innerHeight);
+   R.shadowMap.enabled=cfg.shadow&&!window.matchMedia('(pointer:coarse)').matches;
+   if(typeof sun!=='undefined')sun.castShadow=R.shadowMap.enabled;
+   if(typeof S!=='undefined')S.traverse(o=>{if(o.isMesh&&o!==rain&&o!==beacon){o.castShadow=R.shadowMap.enabled;o.receiveShadow=R.shadowMap.enabled}});
+  }
  }
- quality.addEventListener('change',()=>applyQuality(quality.value));
+ quality.addEventListener('change',()=>{try{applyQuality(quality.value)}catch(err){console.warn('Grafikeinstellung:',err)}});
  play.addEventListener('click',()=>{
-  const p=PT[Number(spawn.value)||0];
-  if(p&&typeof P!=='undefined'){P.x=p.dock.x;P.z=p.dock.z;P.h=p.an;P.v=0;P.th=0}
-  applyQuality(quality.value);
-  menu.style.display='none';started=true;
+  menu.style.display='none';
+  started=true;
+  try{
+   const p=typeof PT!=='undefined'?PT[Number(spawn.value)||0]:null;
+   if(p&&typeof P!=='undefined'&&p.dock){P.x=p.dock.x;P.z=p.dock.z;P.h=p.an;P.v=0;P.th=0}
+   applyQuality(quality.value);
+  }catch(err){console.warn('Startmenü-Einstellung:',err)}
+  play.textContent='WEITER SPIELEN';
+  close.style.display='inline-block';
  });
  close.addEventListener('click',()=>{menu.style.display='none'});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&started&&menu.style.display==='none'){menu.style.display='flex';close.style.display='inline-block';play.textContent='WEITER SPIELEN'}});

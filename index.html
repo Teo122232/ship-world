@@ -109,7 +109,7 @@ wpick=l=>{const w=l.map(i=>RB[reg(P.x,P.z)][i]+.001);let t=Math.random()*w.reduc
 // Festland, Inseln, Flüsse, Seen
 const MAIN=[[-700,500,600,600,620,650],[-500,1200,400,1350,620,520],[600,600,1500,450,540,420],[1500,450,2250,650,300,110],[1300,300,1650,-300,290,130],[-700,300,-1400,50,420,290],[-1400,50,-2150,-200,210,60],[-1100,0,-1280,-620,200,60],[-300,1500,-200,2150,420,230],[-500,1300,-1500,1850,400,120],[400,1400,1400,1800,380,130],[0,200,330,-320,330,170],[900,300,950,-100,260,140]];
 // Split: erweitertes natürliches Festland hinter dem Hafen
-MAIN.push([410,-1510,390,-1260,245,250],[390,-1260,420,-1010,250,245],[420,-1010,760,-970,245,220],[760,-970,930,-1190,220,205],[390,-1260,80,-1190,205,190]);
+MAIN.push([-430,-1510,-390,-1260,245,250],[-390,-1260,-420,-1010,250,245],[-420,-1010,-760,-970,245,220],[-760,-970,-930,-1190,220,205],[-390,-1260,-80,-1190,205,190]);
 const ISLE=[[-1800,-780,-1600,-850,90,55],[-2350,-620,-2350,-620,85,85],[-1020,-960,-870,-1070,60,105],[-2600,-120,-2600,-120,55,55],[-600,-1500,-200,-1450,230,120],[1080,-1360,1400,-1300,200,80],[220,-1150,220,-1150,45,45],[1950,-900,1950,-900,65,65],[-2800,780,-2680,980,200,100],[-2250,2350,-2000,2430,140,80],[1900,2300,2080,2360,150,70],[2900,1400,2900,1400,110,110],[300,2900,380,2920,90,60]],
 RIV=[[[0,1720,14],[280,1360,20],[-80,1060,26],[170,780,32],[-130,520,36],[-420,300,40],[-440,0,46],[-650,-280,58],[-800,-800,80]],[[170,780,22],[600,900,26],[950,700,30],[1450,850,34],[2000,950,42],[2600,1000,55]]],
 LAKE=[[0,1740,85],[1150,1150,95],[-900,1100,80]];
@@ -293,7 +293,7 @@ if(cls>2&&p.kind=='cargo')for(let j=0,n=1+Math.random()*3|0;j<n;j++)B(g,14,3,6,p
 if(p.kind=='cruise'){B(g,120,15,24,0xf6f6f2,0,15,-hd-48);B(g,121,4,25,0x2b5f86,0,16,-hd-48);B(g,126,2,30,0x23567a,0,23.5,-hd-48)}
 if(p.n=='Split'){
 // Split: grosser landseitiger Faehrterminal mit Vorplatz und direkter Kaianbindung
-const tq=W(0,hd+92),term=new T.Group();
+const tq=W(0,-hd-170),term=new T.Group();
 term.position.set(tq.x,Math.max(3.5,H(tq.x,tq.z)),tq.z);term.rotation.y=p.an;
 B(term,230,2,132,0x858d91,0,1,0);
 B(term,178,16,66,0xe6e5df,0,10,0);
@@ -310,9 +310,9 @@ for(let zz of[58,72,96])B(term,194,.22,1.2,0xece8dc,0,2,zz);
 for(let xx of[-105,105]){B(term,2,9,2,0x697478,xx,5,39);lamp(term,xx,10,39)}
 S.add(bake(term));
 // Wide paved access spine ties the terminal precinct to the existing ferry quay
-B(g,48,.8,hd*2+102,0x999d9b,0,.1,18);
-B(g,38,.35,hd*2+90,0xc3c2b9,0,.65,18);
-for(let xx of[-24,24]){B(g,1.8,1.1,hd*2+88,0x6b7778,xx,1.2,18);for(let zz=-hd;zz<=hd+55;zz+=42)lamp(g,xx,7,zz)}
+B(g,48,.8,120,0x999d9b,0,.1,-hd-105);
+B(g,38,.35,110,0xc3c2b9,0,.65,-hd-105);
+for(let xx of[-24,24]){B(g,1.8,1.1,hd*2+88,0x6b7778,xx,1.2,18);for(let zz=-hd-150;zz<=-hd-55;zz+=42)lamp(g,xx,7,zz)}
 // Two substantial marina pontoons, with moored small craft
 for(const xx of[-92,92]){
 B(g,9,2.4,126,0x9a9fa0,xx,2,-12);
@@ -324,7 +324,7 @@ const boat=ship(0),bp=W(xx+side*15,-12);boat.position.set(bp.x,0,bp.z);boat.rota
 }
 for(let xx=-120;xx<=120;xx+=30){C(g,1.5,2.5,0x343b3c,xx,3.6,-hd-18);B(g,3,.18,2,0xe5e2d7,xx,5,-hd-18)}
 // Coastal promenade landscaping on the landward terminal frontage
-for(let xx of[-125,-85,-45,45,85,125]){const q=W(xx,hd+145);const palm=new T.Group();C(palm,1.1,8,0x806044,0,4,0);for(let j=0;j<7;j++){const a=j*Math.PI*2/7;const leaf=B(palm,1,1,9,0x3d8050,Math.sin(a)*3.2,8,Math.cos(a)*3.2);leaf.rotation.x=Math.cos(a)*.35;leaf.rotation.z=Math.sin(a)*.35}palm.position.set(q.x,H(q.x,q.z)+.5,q.z);S.add(bake(palm))}
+for(let xx of[-125,-85,-45,45,85,125]){const q=W(xx,-hd-245);const palm=new T.Group();C(palm,1.1,8,0x806044,0,4,0);for(let j=0;j<7;j++){const a=j*Math.PI*2/7;const leaf=B(palm,1,1,9,0x3d8050,Math.sin(a)*3.2,8,Math.cos(a)*3.2);leaf.rotation.x=Math.cos(a)*.35;leaf.rotation.z=Math.sin(a)*.35}palm.position.set(q.x,H(q.x,q.z)+.5,q.z);S.add(bake(palm))}
 }
 if(p.kind=='cargo'&&cls>2||p.kind=='oil')for(const s of[-1,1]){if(p.kind=='cargo'){const q=W(s*(hw+2),-hd*.25);crane(wg,{x:q.x,z:q.z,nx:-s*dz,nz:s*dx},0,0)}else{B(g,hw*.6,1.6,5,0x8a9096,s*(hw*.72),6,-hd*.3);B(g,1.2,11,1.2,0xe9a23b,s*(hw*.45),12,-hd*.3)}}
 // Liegeplätze: Kai hinten und beide Seiten

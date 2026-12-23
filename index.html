@@ -596,12 +596,12 @@ const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliag
    if(h<1.5||(h>150&&marjan<.15&&mosor<.20))continue;
    const road=roadDistance(x,z);if(road<18)continue;
    const r=reg(x,z),f=nz(x/130,z/130),patch=nz(x/245+17,z/245-9),q=Math.random();
+   if(marjan>.15)continue; // Marjan uses its own fixed, seeded pine instances below.
    if(mosor>.20&&q<.90)continue;
-   if(marjan<.15&&patch<.34&&q<.78)continue;
-   // Fixed Split map: dense pine cover on Marjan, sparse exposed limestone on Mosor.
+   if(patch<.34&&q<.78)continue;
+   // Keep the original procedural species mix everywhere outside the fixed Split features.
    let k=-1;
-   if(marjan>.15)k=q<.9?0:5;
-   else if(h<9){k=q<.48?5:q<.78?7:q<.91?0:6}
+   if(h<9){k=q<.48?5:q<.78?7:q<.91?0:6}
    else if(h>95){k=q<.48?0:q<.68?5:q<.83?1:6}
    else if(r===0){k=q<.57?0:q<.76?5:q<.88?1:q<.95?6:7}
    else if(r===1){k=q<.28?3:q<.49?4:q<.70?0:q<.84?5:q<.93?1:6}
@@ -609,11 +609,11 @@ const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliag
    else{k=q<.43?0:q<.64?1:q<.82?5:q<.93?7:6}
    if(k<0)continue;
    // Open, irregular clumps rather than evenly spaced rows
-   const clump=marjan>.15?(patch>.48&&q>.12?3:2):(patch>.63&&q>.22&&q<.8?2:1);
+   const clump=patch>.63&&q>.22&&q<.8?2:1;
    for(let c=0;c<clump;c++){
     const px=x+(c?rnd(-10,10):0),pz=z+(c?rnd(-10,10):0);
     if(roadDistance(px,pz)<16||taken.has(key(px,pz)))continue;
-    const py=H(px,pz),scale=(k===6?rnd(.7,1.25):marjan>.15&&k===0?rnd(1.0,1.34):rnd(.78,1.28));
+    const py=H(px,pz),scale=(k===6?rnd(.7,1.25):rnd(.78,1.28));
     o.position.set(px,py-.25,pz);o.rotation.set(0,rnd(0,Math.PI*2),0);o.scale.setScalar(scale);o.updateMatrix();L[k].push(o.matrix.clone());
    }
   }
@@ -624,6 +624,25 @@ const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliag
    list.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
    mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=true;S.add(mesh)
   })
+ }
+}
+// Fixed, seeded Marjan pine forest: stable placement independent of the global scatter generator.
+{
+ const matrices=[],dummy=new T.Object3D();
+ for(let gx=145;gx<1120;gx+=25)for(let gz=-1835;gz<-1170;gz+=27){
+  const px=gx+(hs(gx+11,gz-7)-.5)*18,pz=gz+(hs(gx-23,gz+17)-.5)*18;
+  if(splitMarjanWeight(px,pz)<.10||land(px,pz)>-12||roadDistance(px,pz)<21||taken.has(key(px,pz)))continue;
+  if(hs(gx*.17,gz*.17)<.18)continue;
+  const py=H(px,pz);
+  if(py<2)continue;
+  dummy.position.set(px,py-.25,pz);dummy.rotation.set(0,hs(gx+29,gz-31)*Math.PI*2,0);
+  dummy.scale.setScalar(.92+hs(gx-13,gz+41)*.58);dummy.updateMatrix();
+  matrices.push(dummy.matrix.clone());
+ }
+ if(matrices.length){
+  const forest=new T.InstancedMesh(PR[0].clone(),natureMaterials[0],matrices.length);
+  for(let i=0;i<matrices.length;i++)forest.setMatrixAt(i,matrices[i]);
+  forest.instanceMatrix.needsUpdate=true;forest.frustumCulled=false;S.add(forest)
  }
 }
 // Schiffsverkehr

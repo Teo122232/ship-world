@@ -317,7 +317,7 @@ B(g,8,.7,112,0x565f62,xx,3.35,0);
 for(let zz=-50;zz<=50;zz+=25){C(g,1.1,2.2,0x343b3c,xx,4.2,zz);lamp(g,xx,6,zz)}
 for(const side of[-1,1]){
 const bx=xx+side*13,bz=side*0;
-const boat=ship(0);boat.position.set(W(bx,bz).x,wave(W(bx,bz).x,W(bx,bz).z)*.4,W(bx,bz).z),W(bx,bz).z);boat.rotation.y=p.an+(side>0?Math.PI/2:-Math.PI/2);S.add(boat);moored.push(boat);
+const boat=ship(0),bp=W(bx,bz);boat.position.set(bp.x,0,bp.z);boat.rotation.y=p.an+(side>0?Math.PI/2:-Math.PI/2);S.add(boat);moored.push(boat);
 }
 }
 for(let xx=-100;xx<=100;xx+=25){C(g,1.5,2.5,0x343b3c,xx,3.6,-hd-18);B(g,3,.18,2,0xe5e2d7,xx,5,-hd-18)}

@@ -45,7 +45,7 @@ function surface(kind,color=0xffffff){
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  cx.fillStyle=kind==='roof'?'#d8d0c4':kind==='asphalt'?'#aaa9a4':kind==='concrete'?'#c5c2b9':'#d5d0c5';cx.fillRect(0,0,512,512);
  const img=cx.getImageData(0,0,512,512);
- for(let i=0;i<img.data.length;i+=4){const n=(rand()-.5)*(kind==='asphalt'?48:kind==='roof'?25:kind==='concrete'?34:22);img.data[i]=Math.max(0,Math.min(255,img.data[i]+n));img.data[i+1]=Math.max(0,Math.min(255,img.data[i+1]+n));img.data[i+2]=Math.max(0,Math.min(255,img.data[i+2]+n);img.data[i+3]=255}
+ for(let i=0;i<img.data.length;i+=4){const n=(rand()-.5)*(kind==='asphalt'?48:kind==='roof'?25:kind==='concrete'?34:22);img.data[i]=Math.max(0,Math.min(255,img.data[i]+n));img.data[i+1]=Math.max(0,Math.min(255,img.data[i+1]+n));img.data[i+2]=Math.max(0,Math.min(255,img.data[i+2]+n));img.data[i+3]=255}
  cx.putImageData(img,0,0);
  if(kind==='roof'){
   for(let y=-32;y<560;y+=32){cx.strokeStyle='rgba(65,39,28,.55)';cx.lineWidth=3;cx.beginPath();cx.moveTo(0,y);cx.lineTo(512,y);cx.stroke();for(let x=((Math.floor(y/32)%2)*-24);x<560;x+=48){cx.strokeStyle='rgba(80,48,35,.42)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+32);cx.stroke();cx.fillStyle=rand()>.5?'rgba(181,78,48,.20)':'rgba(235,143,91,.18)';cx.fillRect(x+2,y+2,43,26)}}

@@ -581,8 +581,8 @@ const skyMat=new T.ShaderMaterial({
  fragmentShader:'uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 sunsetColor;uniform vec3 sunColor;uniform vec3 sunDirection;uniform float sunGlow;uniform float sunsetStrength;uniform float moonGlow;varying vec3 vSkyDir;void main(){vec3 d=normalize(vSkyDir);float h=clamp(d.y,-0.18,1.0);float g=smoothstep(-0.16,0.82,h);vec3 col=mix(horizonColor,topColor,g);float haze=exp(-abs(h)*9.0);col=mix(col,sunsetColor,haze*sunsetStrength*0.82);float sd=max(dot(d,normalize(sunDirection)),0.0);float md=max(dot(d,-normalize(sunDirection)),0.0);col+=sunColor*(pow(sd,300.0)*1.35+pow(sd,18.0)*0.16*sunGlow);col+=vec3(0.52,0.66,0.82)*pow(md,190.0)*moonGlow;gl_FragColor=vec4(col,1.0);}'
 });
 skyMat.toneMapped=false;
-const skyDome=new T.Mesh(skyGeo,skyMat);skyDome.frustumCulled=false;skyDome.renderOrder=-1000;S.add(skyDome);
-const dayTop=new T.Color(0x367eae),dayHorizon=new T.Color(0xb9d0d5),duskTop=new T.Color(0x536d8b),duskHorizon=new T.Color(0xe9a071),nightTop=new T.Color(0x081a2b),nightHorizon=new T.Color(0x182e40),nightSun=new T.Color(0x9bb7d5),sunGold=new T.Color(0xffbb7b),sunWhite=new T.Color(0xfff0d8),sunDirection=new T.Vector3(),skyTopTarget=new T.Color(),skyHorizonTarget=new T.Color(),skySunTarget=new T.Color();
+const skyDome=new T.Mesh(skyGeo,skyMat);skyDome.frustumCulled=false;skyDome.renderOrder=-1000;skyDome.userData.noWorldShadow=true;S.add(skyDome);
+const dayTop=new T.Color(0x367eae),dayHorizon=new T.Color(0xb9d0d5),duskTop=new T.Color(0x536d8b),duskHorizon=new T.Color(0xe9a071),nightTop=new T.Color(0x081a2b),nightHorizon=new T.Color(0x182e40),nightSun=new T.Color(0x9bb7d5),sunGold=new T.Color(0xffbb7b),sunWhite=new T.Color(0xfff0d8),hemiDayColor=new T.Color(0xd9eaff),hemiNightColor=new T.Color(0x7890ab),groundDayColor=new T.Color(0x475548),groundNightColor=new T.Color(0x172b3b),sunDirection=new T.Vector3(),skyTopTarget=new T.Color(),skyHorizonTarget=new T.Color(),skySunTarget=new T.Color();
 const harborCalm=(x,z)=>{
  let calm=0;
  for(const h of HARB){
@@ -705,7 +705,7 @@ if((wt-=dt)<0){wt=rnd(60,120);wx=nxt;nxt=wpick(NX[wx]);say('Wetterwechsel: '+WX[
 const W=WX[wx],e=Math.min(1,dt*.07);amp+=(W[1]-amp)*e*.6;wind+=(W[2]-wind)*e;wdir+=dt*.01;S.fog.density+=(W[3]*RF[reg(P.x,P.z)]-S.fog.density)*e;sky.lerp(tmp.set(W[5]).lerp(RT[reg(P.x,P.z)],.2),e);
 const sunHeight=Math.sin((tod-6)/12*Math.PI),daylight=clamp((sunHeight+.13)/.42,0,1),golden=clamp(1-Math.abs(sunHeight)/.43,0,1),night=1-daylight,day=clamp(daylight,.12,1);
 const sunAngle=(tod-6)/24*Math.PI*2;
-sun.position.set(P.x+Math.cos(sunAngle)*650,P.y+80+sunHeight*470,P.z+Math.sin(sunAngle)*650);
+sun.position.set(P.x+Math.cos(sunAngle)*650,P.y+80+sunHeight*1120,P.z+Math.sin(sunAngle)*650);
 sun.target.position.set(P.x,0,P.z);sunDirection.copy(sun.position).sub(sun.target.position).normalize();
 skyTopTarget.copy(dayTop).lerp(nightTop,night).lerp(duskTop,golden*.78);
 skyHorizonTarget.copy(dayHorizon).lerp(nightHorizon,night).lerp(duskHorizon,golden);
@@ -716,7 +716,7 @@ skySunTarget.copy(sunWhite).lerp(sunGold,golden*.82).lerp(nightSun,night);
 skyUniforms.sunColor.value.copy(skySunTarget);skyUniforms.sunDirection.value.copy(sunDirection);
 skyUniforms.sunGlow.value=daylight;skyUniforms.sunsetStrength.value=golden*(.45+.45*(1-daylight));skyUniforms.moonGlow.value=night*.24;
 S.background.copy(skyHorizonTarget);S.fog.color.copy(skyHorizonTarget);
-hemi.intensity=.13+.63*daylight;hemi.color.set(0xd9eaff).lerp(new T.Color(0x7890ab),night);hemi.groundColor.set(0x475548).lerp(new T.Color(0x172b3b),night);
+hemi.intensity=.13+.63*daylight;hemi.color.copy(hemiDayColor).lerp(hemiNightColor,night);hemi.groundColor.copy(groundDayColor).lerp(groundNightColor,night);
 sun.color.copy(sunWhite).lerp(sunGold,golden*.78).lerp(nightSun,night);
 sun.intensity=(.025+1.02*daylight)*(1-wet*.18);
 sun.castShadow=R.shadowMap.enabled&&daylight>.08;
@@ -775,7 +775,7 @@ $('w').innerHTML=`${RN[reg(P.x,P.z)]}<br>${W[0]}<br>${wt<25&&nxt!=wx?'Zieht auf:
 const txt=(mt>0?msg+'<br>':'')+info;$('m').innerHTML=txt;$('m').style.display=txt?'block':'none';
 $('s').innerHTML=`<b>${Math.abs(P.v)|0} kn</b> Gas ${Math.round(P.th*100)} %${near()?' | E: anlegen':''}`;
 drawMap($('map'),P.x,P.z,.09);if(big)drawMap($('big'),0,360,.108)}}
-S.add(sun.target);if(!matchMedia('(pointer:coarse)').matches){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;const h=sun.shadow;h.mapSize.set(2048,2048);Object.assign(h.camera,{left:-380,right:380,top:380,bottom:-380,near:10,far:1600});h.camera.updateProjectionMatrix();h.bias=-.00025;h.normalBias=.65;h.radius=3;S.traverse(o=>{if(o.isMesh&&o!=rain&&o!=beacon&&!o.userData.atmosphereCloud)o.castShadow=o.receiveShadow=true})}
+S.add(sun.target);if(!matchMedia('(pointer:coarse)').matches){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;const h=sun.shadow;h.mapSize.set(2048,2048);Object.assign(h.camera,{left:-380,right:380,top:380,bottom:-380,near:10,far:1600});h.camera.updateProjectionMatrix();h.bias=-.00025;h.normalBias=.65;h.radius=3;S.traverse(o=>{if(o.isMesh&&o!=rain&&o!=beacon&&!o.userData.atmosphereCloud&&!o.userData.noWorldShadow)o.castShadow=o.receiveShadow=true})}
 requestAnimationFrame(loop);
 </script>
 <style>

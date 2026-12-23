@@ -705,7 +705,7 @@ if((wt-=dt)<0){wt=rnd(60,120);wx=nxt;nxt=wpick(NX[wx]);say('Wetterwechsel: '+WX[
 const W=WX[wx],e=Math.min(1,dt*.07);amp+=(W[1]-amp)*e*.6;wind+=(W[2]-wind)*e;wdir+=dt*.01;S.fog.density+=(W[3]*RF[reg(P.x,P.z)]-S.fog.density)*e;sky.lerp(tmp.set(W[5]).lerp(RT[reg(P.x,P.z)],.2),e);
 const sunHeight=Math.sin((tod-6)/12*Math.PI),daylight=clamp((sunHeight+.13)/.42,0,1),golden=clamp(1-Math.abs(sunHeight)/.43,0,1),night=1-daylight,day=clamp(daylight,.12,1);
 const sunAngle=(tod-6)/24*Math.PI*2;
-sun.position.set(P.x+Math.cos(sunAngle)*650,P.y+80+sunHeight*1120,P.z+Math.sin(sunAngle)*650);
+sun.position.set(P.x+Math.cos(sunAngle)*650,80+sunHeight*1120,P.z+Math.sin(sunAngle)*650);
 sun.target.position.set(P.x,0,P.z);sunDirection.copy(sun.position).sub(sun.target.position).normalize();
 skyTopTarget.copy(dayTop).lerp(nightTop,night).lerp(duskTop,golden*.78);
 skyHorizonTarget.copy(dayHorizon).lerp(nightHorizon,night).lerp(duskHorizon,golden);

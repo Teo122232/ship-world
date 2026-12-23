@@ -26,6 +26,9 @@ b,h2{color:var(--a)}h2{margin:0 0 6px}#map{background:#1b5d83;border-radius:8px;
 <div class="p" id="m"></div><div class="p" id="s"></div>
 <div id="k"><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="s">▼</button><button data-k="w">▲</button><button id="eb">Hafen (E)</button><button id="mb">Karte (M)</button><button id="lb">Leitstelle (L)</button><button id="sos">🆘 SOS</button></div>
 <div id="rl" class="p"></div><div id="ls"></div><canvas id="big" width="800" height="800"></canvas><div id="h"></div>
+<script>
+(()=>{let shown=false;function report(message){if(shown)return;shown=true;const box=document.createElement('div');box.id='sw-debug-error';box.style.cssText='position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-height:45vh;overflow:auto;padding:16px;background:#3b1010;color:#fff;border:2px solid #ff7777;border-radius:12px;font:14px/1.5 system-ui;white-space:pre-wrap';box.textContent='SHIP WORLD – FEHLER\n'+String(message)+'\n\nBitte sende einen Screenshot dieser Meldung.';document.body.appendChild(box)}window.addEventListener('error',e=>report((e.message||'JavaScript-Fehler')+'\n'+(e.filename||'')+':'+(e.lineno||'')));window.addEventListener('unhandledrejection',e=>report('Promise-Fehler: '+(e.reason?.stack||e.reason)));window.addEventListener('webglcontextlost',()=>report('Der Browser hat den WebGL-Grafikkontext verloren.'));})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,$=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

@@ -76,7 +76,10 @@ function textureSet(kind){
  }else if(kind==='stone'||kind==='rock'){
   for(let y=-12;y<size+40;y+=52){const row=Math.round(y/52),off=row%2?-38:0;for(let x=off-70;x<size+70;x+=76){cx.strokeStyle='rgba(45,47,45,.28)';cx.lineWidth=3;cx.strokeRect(x+2,y+2,72,48);cx.strokeStyle='rgba(255,255,255,.26)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+5,y+5);cx.lineTo(x+66,y+5);cx.stroke()}}
   for(let i=0;i<700;i++){const x=rand()*size,y=rand()*size;cx.fillStyle=rand()>.5?'rgba(45,45,42,.14)':'rgba(255,255,255,.20)';cx.fillRect(x,y,rand()*3+1,rand()*2+1)}
- }else if(kind==='terrain'||kind==='grass'){
+ }else if(kind==='terrain'){
+  for(let i=0;i<6500;i++){const x=rand()*size,y=rand()*size,r=rand()*1.7+.3;cx.fillStyle=rand()>.5?'rgba(50,53,47,.17)':'rgba(255,255,255,.2)';cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill()}
+  for(let i=0;i<120;i++){const x=rand()*size,y=rand()*size;cx.fillStyle='rgba(72,69,55,.09)';cx.beginPath();cx.ellipse(x,y,rand()*14+3,rand()*8+2,rand()*3,0,Math.PI*2);cx.fill()}
+ }else if(kind==='grass'){
   for(let i=0;i<2600;i++){const x=rand()*size,y=rand()*size,len=rand()*8+2;cx.strokeStyle=rand()>.5?'rgba(65,75,46,.24)':'rgba(255,255,255,.22)';cx.lineWidth=rand()*1.2+.4;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+(rand()-.5)*3,y-len);cx.stroke()}
   for(let i=0;i<90;i++){const x=rand()*size,y=rand()*size;cx.fillStyle='rgba(90,83,60,.11)';cx.beginPath();cx.ellipse(x,y,rand()*18+4,rand()*9+3,rand()*3,0,Math.PI*2);cx.fill()}
  }else if(kind==='foliage'){

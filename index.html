@@ -177,7 +177,7 @@ function fbm(x,z){return nz(x/190,z/190)*.57+nz(x/70,z/70)*.29+nz(x/25,z/25)*.14
 // 0 Nordeuropa, 1 Kroatien, 2 Afrika, 3 Herzland
 const AN=[[0,1800,0],[-900,1600,0],[900,1650,0],[-2100,2400,0],[0,2900,0],[-1400,0,1],[-2200,-600,1],[-900,-700,1],[-450,-1450,1],[1500,350,2],[2000,600,2],[1250,-1350,2],[0,450,3],[550,850,3],[-600,750,3],[-2800,850,3],[2000,2300,3]],
 reg=(x,z)=>{let b=1e12,r=3;for(const[e,n,i]of AN){const d=(-x-e)**2+(z-n)**2;if(d<b){b=d;r=i}}return r},
-RN=['Nordeuropa','Kroatien','Afrika','Herzland'],RT=[0x93aec2,0x7fc8f5,0xc9cfae,0x8fd0f4].map(c=>new T.Color(c)),RW=[0x14679c,0x0d7cc0,0x1578ac,0x1072b8],RS=[0x438f9b,0x369b91,0x579d91,0x4699a5],RF=[1.4,.7,.7,.9],
+RN=['Nordeuropa','Kroatien','Afrika','Herzland'],RT=[0x93aec2,0x7fc8f5,0xc9cfae,0x8fd0f4].map(c=>new T.Color(c)),RW=[0x174d68,0x15536e,0x245f59,0x1b5268],RS=[0x78b5ad,0x76b7ae,0x8db6a2,0x83b8b1],RF=[1.4,.7,.7,.9],
 RB=[[.9,2,2.6,.8,1,.1,2],[3.2,.5,.2,1.1,.3,0,1],[3.5,.4,.2,1,.4,.1,.8],[1.8,1.2,1,1,.7,.05,1.6]],
 wpick=l=>{const w=l.map(i=>RB[reg(P.x,P.z)][i]+.001);let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((t-=w[i])<0)return l[i];return l[0]};
 // Festland, Inseln, Flüsse, Seen
@@ -545,13 +545,79 @@ function setShip(i){G.cur=i;if(pm)S.remove(pm);pm=ship(i);pm.traverse(o=>o.castS
 // Wetter: Name, Wellen, Wind, Nebel, Regen, Himmel
 const WX=[['☀️ Sonnig',.6,3,.00035,0,0x8fd3f4],['🌧️ Regen',1.2,5,.0009,1,0x8496a6],['🌫️ Nebel',.4,1,.0042,0,0xbcc6ca],['⛈️ Gewitter',2.2,7,.0012,1,0x4b586a],['🌪️ Sturm, hohe Wellen',4,10,.0016,1,0x3d4957],['🌊 Jahrhundertsturm',6,13,.0019,1,0x2c3544]];
 const NX=[[0,6,6],[6,6,3,4],[6,0],[1,4],[3,1,1,5],[4],[0,0,1,1,2]],CV=[.2,1,.5,1,1,1,.75];WX.push(['☁️ Bewölkt',.8,4,.0005,0,0x9fb3c2]);let nxt=6,wet=0,cover=.2,wx=0,wt=60,amp=.6,wind=3,wdir=1,tod=9,time=0,flash=0;const sky=new T.Color(WX[0][5]),tmp=new T.Color();
-const wave=(x,z)=>amp*(Math.sin(x*.05+time)+Math.sin(z*.07+time*1.3)+.5*Math.sin((x+z)*.11+time*1.7))*.6;
+const harborCalm=(x,z)=>{
+ let calm=0;
+ for(const h of HARB){
+  const u=x-h.cx,v=z-h.cz;
+  const across=u*h.dz-v*h.dx,along=u*h.dx+v*h.dz;
+  const edge=Math.max(Math.abs(across)/(h.hw+42),Math.abs(along)/(h.hd+62));
+  calm=Math.max(calm,1-clamp(edge,0,1));
+ }
+ return calm
+};
+const waveLong=(x,z)=>amp*(.58*Math.sin(x*.008+z*.004+time*.54)+.42*Math.sin(z*.011-x*.006+time*.78));
+const waveDetail=(x,z)=>amp*(.052*Math.sin((x+z)*.068-time*1.48)+.048*Math.sin(x*.105-z*.082+time*2.02));
+const wave=(x,z)=>{const calm=harborCalm(x,z);return(waveLong(x,z)+waveDetail(x,z))*(1-.78*calm)};
+const oceanMaterial=m=>{
+ m.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   float swFacing = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+   float swFresnel = pow(1.0 - swFacing, 4.0);
+   vec3 swReflectedSky = mix(vec3(0.055, 0.20, 0.25), vec3(0.34, 0.54, 0.56), swFresnel);
+   diffuseColor.rgb = mix(diffuseColor.rgb, swReflectedSky, 0.08 + swFresnel * 0.30);
+  `)
+ };
+ m.customProgramCacheKey=()=>'ship-world-adriatic-water-fresnel-v1';
+ return m
+};
 const wg=new T.PlaneGeometry(1600,1600,110,110);wg.rotateX(-Math.PI/2);
-const wmat=new T.MeshPhongMaterial({color:0x1f86b5,flatShading:true,shininess:92,specular:0x8aaebb}),sea=new T.Mesh(wg,wmat),far=new T.Mesh(new T.PlaneGeometry(16000,16000).rotateX(-Math.PI/2),wmat.clone());S.add(sea,far);
-wmat.vertexColors=true;wmat.color.set(0xffffff);
-const wd=new Float32Array(wg.attributes.position.count),wc=new Float32Array(wd.length*3),deep=new T.Color(),shal=new T.Color(0x3cc4c0),foam=new T.Color(0xf2fbff),tc=new T.Color();wg.setAttribute('color',new T.BufferAttribute(wc,3));let wk='';
-function water(gx,gz){const a=wg.attributes.position;if(wk!=gx+','+gz){wk=gx+','+gz;const nb=isl.filter(s=>Math.hypot(s.x-gx,s.z-gz)<1200+s.r*1.3);for(let i=0;i<wd.length;i++){const x=a.getX(i)+gx,z=a.getZ(i)+gz;let d=land(x,z);for(const s of nb){const u=x-s.x,v=z-s.z,l=Math.hypot(u,v);if(l<s.r*1.3+70)d=Math.min(d,l-s.f(Math.atan2(u,v)))}wd[i]=d}}
-shal.set(RS[reg(gx,gz)]);deep.set(RW[reg(gx,gz)]).lerp(tc.set(0x243f4f),clamp((amp-.8)/3,0,1));far.material.color.copy(deep);for(let i=0;i<wd.length;i++){const d=wd[i];tc.copy(deep);if(d<70){tc.lerp(shal,clamp(1-d/70,0,1));if(d<12+7*Math.sin(time*1.8+d*.3+i))tc.lerp(foam,.65)}wc[i*3]=tc.r;wc[i*3+1]=tc.g;wc[i*3+2]=tc.b}wg.attributes.color.needsUpdate=true}
+const wmat=oceanMaterial(new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.25,metalness:.035,clearcoat:.72,clearcoatRoughness:.17,side:T.DoubleSide}));
+const sea=new T.Mesh(wg,wmat);
+const farGeo=new T.PlaneGeometry(16000,16000,64,64);farGeo.rotateX(-Math.PI/2);
+const farMat=oceanMaterial(new T.MeshPhysicalMaterial({color:0x174d68,roughness:.3,metalness:.025,clearcoat:.55,clearcoatRoughness:.22,side:T.DoubleSide}));
+const far=new T.Mesh(farGeo,farMat);S.add(sea,far);
+const wd=new Float32Array(wg.attributes.position.count),wc=new Float32Array(wd.length*3),shelter=new Float32Array(wd.length),farShelter=new Float32Array(farGeo.attributes.position.count),deep=new T.Color(),shal=new T.Color(),foam=new T.Color(0xe5f0e9),tc=new T.Color();wg.setAttribute('color',new T.BufferAttribute(wc,3));let wk='',farKey='';
+function water(gx,gz){
+ const a=wg.attributes.position;
+ if(wk!=gx+','+gz){
+  wk=gx+','+gz;
+  for(let i=0;i<wd.length;i++){
+   const x=a.getX(i)+gx,z=a.getZ(i)+gz,d=land(x,z);
+   wd[i]=d;shelter[i]=harborCalm(x,z);
+  }
+ }
+ const region=reg(gx,gz);
+ shal.set(RS[region]);deep.set(RW[region]).lerp(tc.set(0x243f4f),clamp((amp-.8)/3,0,1));
+ farMat.color.copy(deep);
+ for(let i=0;i<wd.length;i++){
+  const d=wd[i],x=a.getX(i)+gx,z=a.getZ(i)+gz;
+  tc.copy(deep);
+  const shore=clamp(1-Math.max(d,0)/86,0,1),blend=shore*shore*(3-2*shore);
+  tc.lerp(shal,blend);
+  if(d>-6&&d<18){
+   const line=2.4+2.2*Math.sin(x*.033+z*.019+time*1.35);
+   const foamBand=clamp(1-Math.abs(d-line)/2.8,0,1);
+   tc.lerp(foam,foamBand*.42);
+  }
+  wc[i*3]=tc.r;wc[i*3+1]=tc.g;wc[i*3+2]=tc.b;
+ }
+ wg.attributes.color.needsUpdate=true
+}
+const buoys=[];
+for(const h of HARB)for(const side of[-1,1]){
+ const x=h.cx+h.dx*(h.hd+105)+h.dz*side*(h.hw+34);
+ const z=h.cz+h.dz*(h.hd+105)-h.dx*side*(h.hw+34);
+ if(land(x,z)<12)continue;
+ const g=new T.Group();
+ const body=C(g,.43,1.85,0xe56b3d,0,.95,0,.78,10);
+ body.material=new T.MeshStandardMaterial({color:0xe56b3d,roughness:.58,metalness:.02});
+ const band=C(g,.49,.34,0xf2eee0,0,1.04,0,.52,10);
+ band.material=new T.MeshStandardMaterial({color:0xf2eee0,roughness:.72});
+ C(g,.075,1.05,0x343b3c,0,2.36,0,.075,7);
+ const light=new T.Mesh(new T.SphereGeometry(.19,8,6),new T.MeshStandardMaterial({color:0xffd77b,emissive:0x5c3910,roughness:.32}));
+ light.position.y=2.95;g.add(light);
+ g.position.set(x,0,z);S.add(g);buoys.push({g,x,z,phase:rnd(0,6.28)});
+}
 const rg=new T.BufferGeometry(),rp=new Float32Array(4500);for(let i=0;i<4500;i+=3){rp[i]=rnd(-150,150);rp[i+1]=rnd(0,120);rp[i+2]=rnd(-150,150)}rg.setAttribute('position',new T.BufferAttribute(rp,3));
 const rain=new T.Points(rg,new T.PointsMaterial({color:0xcfe6ff,size:.8,transparent:true,opacity:.7}));S.add(rain);
 const beacon=new T.Mesh(new T.CylinderGeometry(6,6,300,10,1,true),new T.MeshBasicMaterial({color:0xffc43d,transparent:true,opacity:.35,depthWrite:false,side:2}));S.add(beacon);
@@ -626,7 +692,26 @@ info=`<b>${M.title}</b><br>${q.m}<br>${q.hide?'Position ungefähr, siehe Kreis a
 if(M.limit){M.limit-=dt;info+=`<br>Zeit: ${M.limit|0} s`}
 if(M.hold>=q.t){M.hold=0;if(q.tow)M.towed=q.mesh;else if(q.mesh)S.remove(q.mesh);if(++M.i>=M.steps.length){if(M.towed)S.remove(M.towed);endM(1)}}
 if(M&&M.limit<0){say('Zu spät. Der Auftrag ist gescheitert.');endM(0)}}
-const gx=Math.round(P.x/14.545)*14.545,gz=Math.round(P.z/14.545)*14.545,a=wg.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,wave(a.getX(i)+gx,a.getZ(i)+gz));a.needsUpdate=true;sea.position.set(gx,0,gz);far.position.set(P.x,-amp*2-1,P.z);water(gx,gz);
+const gx=Math.round(P.x/14.545)*14.545,gz=Math.round(P.z/14.545)*14.545;
+water(gx,gz);
+const a=wg.attributes.position;
+for(let i=0;i<a.count;i++){
+ const x=a.getX(i)+gx,z=a.getZ(i)+gz;
+ const fade=clamp((800-Math.max(Math.abs(a.getX(i)),Math.abs(a.getZ(i))))/175,0,1);
+ a.setY(i,(waveLong(x,z)+waveDetail(x,z)*fade)*(1-.78*shelter[i]));
+}
+a.needsUpdate=true;wg.computeVertexNormals();sea.position.set(gx,0,gz);
+const fgx=Math.round(P.x/120)*120,fgz=Math.round(P.z/120)*120,fa=farGeo.attributes.position;
+if(farKey!==fgx+','+fgz){
+ farKey=fgx+','+fgz;
+ for(let i=0;i<fa.count;i++)farShelter[i]=harborCalm(fgx+fa.getX(i),fgz+fa.getZ(i));
+}
+for(let i=0;i<fa.count;i++){
+ const x=fgx+fa.getX(i),z=fgz+fa.getZ(i);
+ fa.setY(i,(waveLong(x,z)-amp*.13)*(1-.78*farShelter[i]));
+}
+fa.needsUpdate=true;farGeo.computeVertexNormals();far.position.set(fgx,0,fgz);
+buoys.forEach(b=>{b.g.position.y=wave(b.x,b.z)+Math.sin(time*1.55+b.phase)*.045;b.g.rotation.x=Math.sin(time*.72+b.phase)*.025;b.g.rotation.z=Math.cos(time*.68+b.phase)*.025;b.g.rotation.y+=dt*.035});
 wet+=(W[4]-wet)*Math.min(1,dt*.08);rain.visible=wet>.05;rain.material.opacity=wet*.7;rg.setDrawRange(0,wet*1500|0);if(rain.visible){for(let i=1;i<4500;i+=3){rp[i]-=90*dt;if(rp[i]<0)rp[i]+=120}rg.attributes.position.needsUpdate=true;rain.position.set(P.x,0,P.z)}
 const D=(35+L*1.25)*zoom,an=P.h+yaw;cam.position.set(P.x-Math.sin(an)*Math.cos(pit)*D,Math.max(wave(P.x,P.z)+8,Math.sin(pit)*D+6),P.z-Math.cos(an)*Math.cos(pit)*D);cam.lookAt(P.x,8,P.z);R.render(S,cam);
 if((hud-=dt)<0){hud=.1;mt-=.1;$('a').innerHTML=`<b>${G.money} €</b><br>Level ${lvl()} (${G.xp} XP)<br>${s[0]}<br>Rumpf ${G.hp|0} %`+goals();

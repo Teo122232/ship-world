@@ -249,8 +249,17 @@ S.add(bake(g));S.add(bake(wg))});
 const prop=(x,z,f)=>{const g=new T.Group();g.position.set(x,0,z);f(g);S.add(g);return g};
 const SEC=[['Piratenwrack',2900,-1500,3000],['Versunkener Turm',-2900,-1400,4000],['Schatzfass-Riff',400,2500,5000],['Geisterschiff (nur nachts)',-3000,2900,9000]].map(([n,x,z,pay])=>({n,x,z,pay,o:prop(x,z,g=>{B(g,10,5,30,0x4b3a30,0,0,0).rotation.z=.4;C(g,.6,22,0x5a4636,3,10,0);B(g,9,7,.3,n[0]=='G'?0x9affd8:0xcfc6ae,3,15,0);B(g,3,3,3,0xffc43d,-8,2,8)})}));
 // Natur (instanziert): Laubbaum, Tanne, Zypresse, Olive, Akazie, Busch, Fels, Gras
-const PR=[[[stem,0x6b4a2e,0,2.5,0,.9,5,.9],[blob,0x3f8a34,0,7,0,3.8,3.4,3.8],[blob,0x4f9c3c,1.4,8.4,.6,2.6,2.4,2.6]],[[stem,0x5a3d28,0,2,0,.8,4,.8],[cone,0x28603a,0,6,0,3.8,7,3.8],[cone,0x327044,0,10,0,2.8,6,2.8]],[[stem,0x5a3d28,0,1,0,.5,2,.5],[cone,0x2c5c38,0,8,0,1.7,13,1.7]],[[stem,0x5b4a3a,0,1.6,0,1,3.2,1],[blob,0x8fa06c,0,4.2,0,2.8,2.1,2.8]],[[stem,0x7a5a3a,0,3.5,0,.6,7,.6],[blob,0x7d9a40,0,7.6,0,5.2,1.3,5.2]],[[blob,0x4d8f3a,0,.8,0,1.9,1.4,1.9]],[[blob,0x8a8f94,0,.6,0,2.8,2,2.4],[blob,0x767c82,1.8,.4,1,1.5,1.2,1.4]],some(6,i=>[cone,0xa8b95a,Math.sin(i*2.4)*i*.25,.8,Math.cos(i*2.4)*i*.25,.25,1.8,.25])].map(proto);
-{const im=vm.clone(),dens=matchMedia('(pointer:coarse)').matches?1500:620,o=new T.Object3D();for(let x0=-3600;x0<3600;x0+=900)for(let z0=-2880;z0<3600;z0+=900){const L=PR.map(()=>[]);for(let i=810000/dens|0;i--;){const x=x0+rnd(0,900),z=z0+rnd(0,900);if(land(x,z)>-12||taken.has(key(x,z)))continue;const h=H(x,z);if(h<1.5||h>150)continue;const r=reg(x,z),f=nz(x/130,z/130),q=Math.random();
+const PR=[
+[[stem,0x67452b,0,2.8,0,.9,5.6,.9],[blob,0x356f35,-1.2,7.2,0,3.5,3.2,3.5],[blob,0x4b873b,1.4,8.1,.4,3.2,3,3.1],[blob,0x5a9845,0,9.3,-1.1,2.5,2.4,2.6],[blob,0x2f6833,-2.5,6.6,1.1,2.2,2.4,2.2]],
+[[stem,0x543b2a,0,2.4,0,.8,4.8,.8],[cone,0x245637,0,5.7,0,4.1,6.3,4.1],[cone,0x2e6a3d,.2,9.2,0,3.3,5.8,3.3],[cone,0x397747,-.2,12.1,0,2.2,4.8,2.2]],
+[[stem,0x543b2a,0,1.5,0,.55,3,.55],[cone,0x244e34,0,5.4,0,2.7,7.5,2.7],[cone,0x2d653c,0,9.5,0,2.1,6.5,2.1],[cone,0x397849,0,13,0,1.25,5.2,1.25]],
+[[stem,0x5b4938,0,1.8,0,1,3.6,1],[blob,0x82985d,-1.1,4.3,0,2.4,1.9,2.4],[blob,0x9aaa69,1.2,4.5,.4,2.1,1.8,2.2],[blob,0x728a53,0,5.1,-.8,2.2,1.6,2.1]],
+[[stem,0x745538,0,3.5,0,.65,7,.65],[blob,0x688a3c,-1.8,7.4,0,3.4,1.2,3.4],[blob,0x86a64b,1.7,7.7,.3,3.4,1.1,3.3],[blob,0x759643,0,8.3,-1.1,3.5,1.2,3.5]],
+[[blob,0x3e7937,0,.9,0,1.9,1.4,1.9],[blob,0x4f8d3c,1.3,1.1,.4,1.5,1.1,1.5],[blob,0x6a9c49,-1.1,1,.2,1.3,1,1.3]],
+[[blob,0x858b8e,0,.6,0,2.8,2,2.4],[blob,0x767c82,1.8,.4,1,1.5,1.2,1.4]],
+some(6,i=>[cone,0x9eae56,Math.sin(i*2.4)*i*.25,.8,Math.cos(i*2.4)*i*.25,.25,1.8,.25])
+].map(proto);
+{const im=new T.MeshPhongMaterial({vertexColors:true,shininess:7,specular:0x101810}),dens=matchMedia('(pointer:coarse)').matches?1500:620,o=new T.Object3D();for(let x0=-3600;x0<3600;x0+=900)for(let z0=-2880;z0<3600;z0+=900){const L=PR.map(()=>[]);for(let i=810000/dens|0;i--;){const x=x0+rnd(0,900),z=z0+rnd(0,900);if(land(x,z)>-12||taken.has(key(x,z)))continue;const h=H(x,z);if(h<1.5||h>150)continue;const r=reg(x,z),f=nz(x/130,z/130),q=Math.random();
 let k=h<4?(q<.12?6:-1):h>95?(q<.25?6:q<.5?1:-1):r==0?(f>.4?1:q<.1?6:q<.25?5:-1):r==1?(f>.55?(q<.4?2:q<.75?3:0):q<.2?3:q<.32?5:q<.4?6:-1):r==2?(q<.08?4:q<.3?7:q<.34?6:-1):f>.55?(q<.75?0:1):q<.08?0:q<.2?7:q<.26?5:-1;if(k<0)continue;
 for(let c=k<2&&f>.55?3:1;c--;){o.position.set(x+c*7,h-.3,z+(c%2)*6);o.rotation.y=rnd(0,7);o.scale.setScalar(rnd(.7,1.35));o.updateMatrix();L[k].push(o.matrix.clone())}}
 L.forEach((l,k)=>{if(!l.length)return;const g=PR[k].clone();g.boundingSphere=new T.Sphere(new T.Vector3(x0+450,40,z0+450),760);const m=new T.InstancedMesh(g,im,l.length);l.forEach((a,i)=>m.setMatrixAt(i,a));S.add(m)})}}

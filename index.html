@@ -455,6 +455,35 @@ const flatAt=(x,z,m)=>{if(land(x,z)>=-m)return false;const y=H(x,z),r=m>30?18:12
 put(x0,z0,th,rg==2?6:7);for(let t=0;t<count*8&&used.length<=count;t++){if(lay==0){const a=rnd(0,6.28),d=rnd(22,r);put(x0+Math.sin(a)*d,z0+Math.cos(a)*d,a+3.14)}else if(lay==1){const s=rnd(-r*1.3,r*1.3),q=pick([-1,1])*rnd(17,22),q2=pick([1,1,2.5]);put(x0+Math.sin(th)*s+Math.cos(th)*q*q2,z0+Math.cos(th)*s-Math.sin(th)*q*q2,Math.atan2(-q*Math.cos(th),q*Math.sin(th)))}else{const a=rnd(0,6.28),d=rnd(14,r);put(x0+Math.sin(a)*d,z0+Math.cos(a)*d,rnd(0,6.28))}}
 if(i<12)for(let f=0,made=0;f<40&&made<7;f++){const a=rnd(0,6.28),d=rnd(r+25,r+190),x=x0+Math.sin(a)*d,z=z0+Math.cos(a)*d,h=H(x,z);if(!flatAt(x,z,55)||roadDistance(x,z)<44||h<6||h>11||taken.has(key(x,z)))continue;const fw=rnd(30,52),fl=rnd(26,40);if(roadDistance(x,z)<Math.hypot(fw,fl)*.5+10)continue;made++;const fg=new T.Group(),w=fw,l=fl,col=pick(rg==2?[0xd9b65c,0xc2a04e]:rg==1?[0x8a9a55,0x9a6a48,0x7d9c4a]:[0xe0c35a,0x8a5a3c,0x8fc04a,0xc9d45a]);fg.position.set(x,h,z);fg.rotation.y=a;B(fg,w,1,l,0x8a6a48,0,0,0);for(let s=-w/2+2;s<w/2-1;s+=3.4)B(fg,1.8,1,l-3,col,s,.6,0);g.add(fg);for(const p of[-18,0,18])for(const q of[-18,0,18])taken.add(key(x+p,z+q))}
 S.add(bake(g))});}
+// Small low-poly Klis fortress on the fixed saddle between Kozjak and Mosor.
+{
+ const x=SPLIT_MAP.klis.center[0],z=SPLIT_MAP.klis.center[1],y=H(x,z);
+ const fort=new T.Group(),limestone=0x9b9b91,brightStone=0xb9b5a8,darkStone=0x56564f;
+ B(fort,78,1.2,48,0x777b76,0,.2,0);
+ // Outer curtain walls, leaving a clear gate on the seaward/front side.
+ B(fort,66,8,2.6,limestone,0,5,20);
+ B(fort,66,8,2.6,limestone,0,5,-20);
+ B(fort,24,8,2.6,limestone,-21,5,-20);
+ B(fort,24,8,2.6,limestone,21,5,-20);
+ B(fort,2,3,3,brightStone,0,10.5,-20);
+ B(fort,2,3,3,brightStone,0,10.5,20);
+ B(fort,2.6,8,35,limestone,-33,5,0);
+ B(fort,2.6,8,35,limestone,33,5,0);
+ for(const sx of[-1,1])for(const sz of[-1,1]){
+  C(fort,5.3,14,limestone,sx*32,7,sz*19,4.5,7);
+  C(fort,5.5,1.6,brightStone,sx*32,14.4,sz*19,5.1,7);
+  for(let j=0;j<5;j++)B(fort,1.4,1.6,1.4,brightStone,sx*32-2.8+j*1.4,15.2,sz*19);
+ }
+ B(fort,22,12,17,0x8d8d84,0,7,0);
+ B(fort,24,1.2,19,brightStone,0,13.4,0);
+ for(const sx of[-1,1])for(const sy of[4.2,7.2])B(fort,.7,1.5,.35,darkStone,sx*9,sy,8.65);
+ // Low inner parapet and a small watch platform.
+ B(fort,35,2,2,brightStone,0,2.2,11);
+ B(fort,2,2,20,brightStone,-17,2.2,1);
+ B(fort,2,2,20,brightStone,17,2.2,1);
+ fort.position.set(x,y-.2,z);
+ S.add(bake(fort));
+}
 // Straßen, Brücken, Verkehr – mediterrane Straßenhierarchie mit Gehwegen und Bordsteinen
 {
  const g=new T.Group(),road=[],sidewalk=[],curb=[],edgeLine=[],centerLine=[];
@@ -562,13 +591,16 @@ const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliag
   for(let i=810000/dens|0;i--;){
    const x=x0+rnd(0,cell),z=z0+rnd(0,cell),shore=land(x,z);
    if(shore>-12||taken.has(key(x,z)))continue;
-   const h=H(x,z);if(h<1.5||h>150)continue;
+   const marjan=splitMarjanWeight(x,z),mosor=splitMosorWeight(x,z),h=H(x,z);
+   if(h<1.5||(h>150&&marjan<.15&&mosor<.20))continue;
    const road=roadDistance(x,z);if(road<18)continue;
    const r=reg(x,z),f=nz(x/130,z/130),patch=nz(x/245+17,z/245-9),q=Math.random();
-   if(patch<.34&&q<.78)continue;
-   // Region-specific species mix: dry coastal macchia, pine hills, town olives and palms
+   if(mosor>.20&&q<.90)continue;
+   if(marjan<.15&&patch<.34&&q<.78)continue;
+   // Fixed Split map: dense pine cover on Marjan, sparse exposed limestone on Mosor.
    let k=-1;
-   if(h<9){k=q<.48?5:q<.78?7:q<.91?0:6}
+   if(marjan>.15)k=q<.9?0:5;
+   else if(h<9){k=q<.48?5:q<.78?7:q<.91?0:6}
    else if(h>95){k=q<.48?0:q<.68?5:q<.83?1:6}
    else if(r===0){k=q<.57?0:q<.76?5:q<.88?1:q<.95?6:7}
    else if(r===1){k=q<.28?3:q<.49?4:q<.70?0:q<.84?5:q<.93?1:6}
@@ -576,11 +608,11 @@ const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliag
    else{k=q<.43?0:q<.64?1:q<.82?5:q<.93?7:6}
    if(k<0)continue;
    // Open, irregular clumps rather than evenly spaced rows
-   const clump=patch>.63&&q>.22&&q<.8?2:1;
+   const clump=marjan>.15?(patch>.48&&q>.12?3:2):(patch>.63&&q>.22&&q<.8?2:1);
    for(let c=0;c<clump;c++){
     const px=x+(c?rnd(-10,10):0),pz=z+(c?rnd(-10,10):0);
     if(roadDistance(px,pz)<16||taken.has(key(px,pz)))continue;
-    const py=H(px,pz),scale=(k===6?rnd(.7,1.25):rnd(.78,1.28));
+    const py=H(px,pz),scale=(k===6?rnd(.7,1.25):marjan>.15&&k===0?rnd(1.0,1.34):rnd(.78,1.28));
     o.position.set(px,py-.25,pz);o.rotation.set(0,rnd(0,Math.PI*2),0);o.scale.setScalar(scale);o.updateMatrix();L[k].push(o.matrix.clone());
    }
   }

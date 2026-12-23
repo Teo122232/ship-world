@@ -400,13 +400,57 @@ S.add(surfaceHarbor(bake(g)));S.add(surfaceHarbor(bake(wg)))});
 // Geheime Orte
 const prop=(x,z,f)=>{const g=new T.Group();g.position.set(x,0,z);f(g);S.add(g);return g};
 const SEC=[['Piratenwrack',2900,-1500,3000],['Versunkener Turm',-2900,-1400,4000],['Schatzfass-Riff',400,2500,5000],['Geisterschiff (nur nachts)',-3000,2900,9000]].map(([n,x,z,pay])=>({n,x,z,pay,o:prop(x,z,g=>{B(g,10,5,30,0x4b3a30,0,0,0).rotation.z=.4;C(g,.6,22,0x5a4636,3,10,0);B(g,9,7,.3,n[0]=='G'?0x9affd8:0xcfc6ae,3,15,0);B(g,3,3,3,0xffc43d,-8,2,8)})}));
-// Natur (instanziert): Laubbaum, Tanne, Zypresse, Olive, Akazie, Busch, Fels, Gras
-const PR=[[[stem,0x6b4a2e,0,2.5,0,.9,5,.9],[blob,0x3f8a34,0,7,0,3.8,3.4,3.8],[blob,0x4f9c3c,1.4,8.4,.6,2.6,2.4,2.6]],[[stem,0x5a3d28,0,2,0,.8,4,.8],[cone,0x28603a,0,6,0,3.8,7,3.8],[cone,0x327044,0,10,0,2.8,6,2.8]],[[stem,0x5a3d28,0,1,0,.5,2,.5],[cone,0x2c5c38,0,8,0,1.7,13,1.7]],[[stem,0x5b4a3a,0,1.6,0,1,3.2,1],[blob,0x8fa06c,0,4.2,0,2.8,2.1,2.8]],[[stem,0x7a5a3a,0,3.5,0,.6,7,.6],[blob,0x7d9a40,0,7.6,0,5.2,1.3,5.2]],[[blob,0x4d8f3a,0,.8,0,1.9,1.4,1.9]],[[blob,0x8a8f94,0,.6,0,2.8,2,2.4],[blob,0x767c82,1.8,.4,1,1.5,1.2,1.4]],some(6,i=>[cone,0xa8b95a,Math.sin(i*2.4)*i*.25,.8,Math.cos(i*2.4)*i*.25,.25,1.8,.25])].map(proto);
+// Mediterrane Vegetation: Pinie, Laubbaum, Zypresse, Olive, Palme, Macchie, Fels, Küstengras
+const PR=[
+ proto([[stem,0x68472e,0,2.7,0,.62,5.4,.62],[cone,0x315b36,0,6.1,0,4.7,5.4,4.7],[cone,0x3e7040,0,8.5,0,3.8,5.2,3.8],[cone,0x527b46,0,10.6,0,2.6,4.5,2.6]]),
+ proto([[stem,0x705038,0,3.1,0,.75,6.2,.75],[blob,0x416d3c,-1.7,7.1,0,3.3,3.0,3.2],[blob,0x527b43,1.5,7.7,.3,3.2,3.1,3.0],[blob,0x668747,0,9.0,-.8,2.8,2.7,2.8],[blob,0x78914d,-.2,6.6,1.8,2.2,2.2,2.2]]),
+ proto([[stem,0x64472f,0,4.0,0,.55,8,.55],[cone,0x294e35,0,10,0,1.8,13,1.8],[cone,0x376441,0,14,0,1.25,8,1.25]]),
+ proto([[stem,0x76563a,0,2.5,0,.72,5,.72],[blob,0x687d43,-1.1,5.1,0,2.4,1.8,2.4],[blob,0x84904b,1.0,5.3,.4,2.5,1.8,2.4],[blob,0x9a9b59,0,6.2,-.5,2.1,1.5,2.1]]),
+ proto([[stem,0x795b3b,0,4.0,0,.48,8,.48],[cone,0x4c7041,0,9.0,0,.55,2.2,.55],[cone,0x587b46,2.0,9.0,0,.38,5.8,.38,0,0],[cone,0x587b46,-1.8,8.6,.5,.38,5.3,.38,0,0],[cone,0x66854b,0,8.2,2,.38,5.4,.38,0,1.3],[cone,0x66854b,0,8.2,-1.8,.38,5.2,.38,0,-1.3]]),
+ proto([[blob,0x536d3d,-.8,1.3,0,2.1,1.5,2.0],[blob,0x718348,.9,1.5,.4,2.0,1.4,1.9],[blob,0x87904e,0,1.8,-1,1.7,1.4,1.8],[blob,0x9a9859,1.2,1.0,-.7,1.2,1.0,1.2]]),
+ proto([[blob,0x99978a,0,.7,0,2.8,1.8,2.5],[blob,0x777d78,1.8,.5,1,1.6,1.2,1.5],[blob,0xb4ad9a,-1.5,.4,-.8,1.5,.9,1.2]]),
+ proto(some(9,i=>[cone,i%3?0x75844a:0x9b9858,Math.sin(i*2.4)*.48,.9,Math.cos(i*2.4)*.48,.18,2.1,.18,0,i*.7]))
+];
 const natureMaterials=['foliage','foliage','foliage','foliage','foliage','foliage','rock','grass'].map(k=>{const maps=textureSet(k);return new T.MeshStandardMaterial({vertexColors:true,map:vm.map,normalMap:maps.normalMap,roughnessMap:maps.roughnessMap,roughness:.98,metalness:0,side:T.DoubleSide})});
-{const dens=matchMedia('(pointer:coarse)').matches?1500:620,o=new T.Object3D();for(let x0=-3600;x0<3600;x0+=900)for(let z0=-2880;z0<3600;z0+=900){const L=PR.map(()=>[]);for(let i=810000/dens|0;i--;){const x=x0+rnd(0,900),z=z0+rnd(0,900);if(land(x,z)>-12||taken.has(key(x,z)))continue;const h=H(x,z);if(h<1.5||h>150)continue;const r=reg(x,z),f=nz(x/130,z/130),q=Math.random();
-let k=h<4?(q<.12?6:-1):h>95?(q<.25?6:q<.5?1:-1):r==0?(f>.4?1:q<.1?6:q<.25?5:-1):r==1?(f>.55?(q<.4?2:q<.75?3:0):q<.2?3:q<.32?5:q<.4?6:-1):r==2?(q<.08?4:q<.3?7:q<.34?6:-1):f>.55?(q<.75?0:1):q<.08?0:q<.2?7:q<.26?5:-1;if(k<0)continue;
-for(let c=k<2&&f>.55?3:1;c--;){o.position.set(x+c*7,h-.3,z+(c%2)*6);o.rotation.y=rnd(0,7);o.scale.setScalar(rnd(.7,1.35));o.updateMatrix();L[k].push(o.matrix.clone())}}
-L.forEach((l,k)=>{if(!l.length)return;const g=PR[k].clone();g.boundingSphere=new T.Sphere(new T.Vector3(x0+450,40,z0+450),760);const m=new T.InstancedMesh(g,natureMaterials[k],l.length);l.forEach((a,i)=>m.setMatrixAt(i,a));S.add(m)})}}
+{
+ const mobile=matchMedia('(pointer:coarse)').matches,cell=900,dens=mobile?1850:1050,o=new T.Object3D();
+ for(let x0=-3600;x0<3600;x0+=cell)for(let z0=-2880;z0<3600;z0+=cell){
+  const L=PR.map(()=>[]);
+  // clustered distribution: broad vegetation patches with dry gaps, then local jitter
+  for(let i=810000/dens|0;i--;){
+   const x=x0+rnd(0,cell),z=z0+rnd(0,cell),shore=land(x,z);
+   if(shore>-12||taken.has(key(x,z)))continue;
+   const h=H(x,z);if(h<1.5||h>150)continue;
+   const road=roadDistance(x,z);if(road<18)continue;
+   const r=reg(x,z),f=nz(x/130,z/130),patch=nz(x/245+17,z/245-9),q=Math.random();
+   if(patch<.34&&q<.78)continue;
+   // Region-specific species mix: dry coastal macchia, pine hills, town olives and palms
+   let k=-1;
+   if(h<9){k=q<.48?5:q<.78?7:q<.91?0:6}
+   else if(h>95){k=q<.48?0:q<.68?5:q<.83?1:6}
+   else if(r===0){k=q<.57?0:q<.76?5:q<.88?1:q<.95?6:7}
+   else if(r===1){k=q<.28?3:q<.49?4:q<.70?0:q<.84?5:q<.93?1:6}
+   else if(r===2){k=q<.12?4:q<.45?5:q<.72?7:q<.84?0:6}
+   else{k=q<.43?0:q<.64?1:q<.82?5:q<.93?7:6}
+   if(k<0)continue;
+   // Open, irregular clumps rather than evenly spaced rows
+   const clump=patch>.63&&q>.22&&q<.8?2:1;
+   for(let c=0;c<clump;c++){
+    const px=x+(c?rnd(-10,10):0),pz=z+(c?rnd(-10,10):0);
+    if(roadDistance(px,pz)<16||taken.has(key(px,pz)))continue;
+    const py=H(px,pz),scale=(k===6?rnd(.7,1.25):rnd(.78,1.28));
+    o.position.set(px,py-.25,pz);o.rotation.set(0,rnd(0,Math.PI*2),0);o.scale.setScalar(scale);o.updateMatrix();L[k].push(o.matrix.clone());
+   }
+  }
+  L.forEach((list,k)=>{
+   if(!list.length)return;
+   const g=PR[k].clone();g.boundingSphere=new T.Sphere(new T.Vector3(x0+cell/2,45,z0+cell/2),760);
+   const mesh=new T.InstancedMesh(g,natureMaterials[k],list.length);
+   list.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
+   mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=true;S.add(mesh)
+  })
+ }
+}
 // Schiffsverkehr
 const sea2=a=>a.map(([e,n])=>[-e,n]),RING=sea2([[-3250,-2000],[3250,-2000],[3250,3250],[-3250,3250],[-3250,-2000]]),SUED=sea2([[-2300,-1150],[-1300,-1280],[-700,-1250],[0,-850],[700,-850],[1650,-750],[1700,-1550],[700,-1800],[-1500,-1800],[-2300,-1150]]),FLUSS=sea2([[-800,-800],[-650,-280],[-440,0],[-447,130],[-420,300],[-130,520],[170,780],[-80,1060]]);
 route(RING,[8,9,10,11,8,9],12,1);route(SUED,[0,1,3,5,6],10,1);route(FLUSS,[0],8,0,0);
